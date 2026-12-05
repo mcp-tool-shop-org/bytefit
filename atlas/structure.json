@@ -17,7 +17,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "e20783e269a1414ab80f7a3f479534233fba456ecb597dfc46f88102ccf83fd1",
+          "hash": "ed6ef76684e06e0c33efdf778bedd2e51e01f6a6e5532af012fe8b58835d74cc",
           "path": ".github/workflows/release.yml"
         }
       ],
@@ -170,7 +170,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "11b24bdd4e51d23ebb33988eb2002b13703f72e27b8ccf3524ba00b059c11e4d",
+          "hash": "5e0fd1c3651f8d1703852cf8425db6f172f05b44b2f8dad665b4ac784792972b",
           "path": "package-lock.json"
         },
         {
@@ -205,7 +205,7 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "0607a19c4f60b635244a906c7ad2424359b50e20c4a83bc140f202abce4a941e",
+          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
           "path": "site/package-lock.json"
         },
         {
@@ -1842,6 +1842,9 @@
           "tags": [
             "v*"
           ]
+        },
+        {
+          "event": "workflow_dispatch"
         }
       ],
       "uses": [
@@ -1939,7 +1942,7 @@
   "edges": [],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "478a32d9f986e2e972e17f8ea1ba1abb618bf4b1",
+    "commit": "cafcb11b62ba9566633e87dfeb697121ecb54f93",
     "tracked": 91
   },
   "landings": [

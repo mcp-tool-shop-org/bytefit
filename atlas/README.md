@@ -1,20 +1,21 @@
 # bytefit: how it works
 
-Mapped at 2026-11-11 from commit 478a32d by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit cafcb11 by Atlas 1.26.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (49 files), CSS (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.
 
-## What changed since 2026-10-01 (13fd265)
+## What changed since 2026-11-11 (478a32d)
 
-Nothing structural changed since 2026-10-01; 2 files changed content.
+- Release now also starts by hand.
+- 3 files changed content, across 3 parts.
 
 ## What comes in
 
 1. **ci.** On a pull request; on a push touching 10 paths; or by hand. Runs src/tests/catalog.test.ts, src/tests/cli.test.ts, src/tests/docs-drift.test.ts and 13 more; builds src/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-3. **Release.** When a tag matching `v*` is pushed. Runs src/tests/catalog.test.ts, src/tests/cli.test.ts, src/tests/docs-drift.test.ts and 13 more; builds src/.
+3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs src/tests/catalog.test.ts, src/tests/cli.test.ts, src/tests/docs-drift.test.ts and 13 more; builds src/.
 4. **@mcptoolshop/bytefit** (the package people import). Loads src/index.ts.
 5. **bytefit** (a command people run). Runs src/cli.ts.
 
@@ -43,15 +44,9 @@ ci writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/catalog/to-model-meta.ts** and **src/tests/gqa.test.ts** changed together in 5 of 6 commits, inside the src part.
-- **src/catalog/to-model-meta.ts** and **src/gguf/model-meta.ts** changed together in 5 of 8 commits, inside the src part.
-- **src/plan.ts** and **src/types.ts** changed together in 7 of 13 commits, inside the src part.
-- **src/constants.ts** and **src/index.ts** changed together in 6 of 12 commits, inside the src part.
-- **src/index.ts** and **src/roofline.ts** changed together in 5 of 10 commits, inside the src part.
+No two source files changed together often enough to name.
 
-Confidence is low: fewer than 25 source files reach 10 revisions in the window.
-
-Window: 180 days; a pair counts from 3 shared commits, since 2 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
 
 ## What no test touches
 
@@ -84,6 +79,6 @@ Read those in order to follow one pull request end to end.
 - 3 reads go to a path their caller passes, not to this repository.
 - 1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.
 - 1 read goes to the home directory (.ollama/) or a path its caller passes, not to this repository.
-- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
+- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.
