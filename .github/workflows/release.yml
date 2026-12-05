@@ -1,8 +1,10 @@
 name: Release
 
 on:
+  # Tag-triggered release: no paths filter — must run on every version tag regardless of changed files.
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write # for GitHub Release creation
