@@ -1,15 +1,14 @@
 # bytefit: how it works
 
-Mapped at 2026-12-05 from commit cafcb11 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit a5d1913 by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (49 files), CSS (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.
 
-## What changed since 2026-11-11 (478a32d)
+## What changed since 2026-12-05 (cafcb11)
 
-- Release now also starts by hand.
-- 3 files changed content, across 3 parts.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 
@@ -66,7 +65,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, assets/, docs/, the repository root and site/. Nothing in this repository writes to them.
+People write .github/, docs/, the repository root and site/. Nothing in this repository writes to them. The data in assets/ is written by no code this map names.
 
 ## Where to start
 
