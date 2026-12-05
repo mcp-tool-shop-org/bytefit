@@ -19,37 +19,32 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 3,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 3,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "Release now also starts by hand.",
-        "subjects": [
-          ".github/workflows/release.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "478a32d9f986e2e972e17f8ea1ba1abb618bf4b1",
-      "generatedAt": "2026-11-11T22:11:14.969Z"
+      "commit": "cafcb11b62ba9566633e87dfeb697121ecb54f93",
+      "generatedAt": "2026-12-05T18:22:26.816Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "cafcb11b62ba9566633e87dfeb697121ecb54f93",
+  "commit": "a5d1913f395134b7001c1aeff59d119d012bc61e",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (49 files), CSS (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
   "doors": [
@@ -239,9 +234,9 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:22:26.816Z",
+  "generatedAt": "2026-12-05T19:22:18.446Z",
   "limits": [
     "3 reads go to a path their caller passes, not to this repository.",
     "1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
