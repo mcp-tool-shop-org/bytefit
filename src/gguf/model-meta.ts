@@ -44,12 +44,16 @@ export interface GgufModelInfo {
 }
 
 function asNumber(v: GgufValue | undefined): number | undefined {
-  if (typeof v === "number") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
   // Ollama /api/show can serialize a large integer (e.g. parameter_count) as a STRING; accept a finite
   // numeric string rather than silently dropping it to the size-label heuristic. (Precision >2^53 is
   // not representable, but real arch dims / param counts are well under that.)
   if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
   return undefined;
+}
+function asPositiveNumber(v: GgufValue | undefined): number | undefined {
+  const n = asNumber(v);
+  return n !== undefined && n > 0 ? n : undefined;
 }
 function asString(v: GgufValue | undefined): string | undefined {
   return typeof v === "string" ? v : undefined;
@@ -68,10 +72,13 @@ function resolveKvHeads(
   headCount: number | undefined,
   layers: number | undefined,
 ): { kvHeads: number | undefined; assumed: boolean } {
-  if (typeof field === "number") return { kvHeads: field, assumed: false };
+  if (typeof field === "number") {
+    if (Number.isFinite(field) && field > 0) return { kvHeads: field, assumed: false };
+    return { kvHeads: headCount, assumed: headCount !== undefined };
+  }
   if (Array.isArray(field)) {
-    const nums = field.filter((x): x is number => typeof x === "number");
-    if (nums.length > 0) {
+    const nums = field.filter((x): x is number => typeof x === "number" && Number.isFinite(x) && x >= 0);
+    if (nums.length > 0 && nums.length === field.length) {
       // A well-formed per-layer array has exactly `layers` entries. If it's shorter (malformed/adversarial
       // GGUF via --hf), dividing the partial sum by the full layer count UNDER-counts KV (the unsafe
       // direction for an anti-paging tool) — fall back to the no-GQA upper bound instead.
@@ -80,7 +87,7 @@ function resolveKvHeads(
       }
       const denom = layers && layers > 0 ? layers : nums.length;
       const eff = nums.reduce((a, b) => a + b, 0) / denom;
-      if (eff > 0) return { kvHeads: eff, assumed: false };
+      if (Number.isFinite(eff) && eff > 0) return { kvHeads: eff, assumed: false };
     }
   }
   return { kvHeads: headCount, assumed: headCount !== undefined };
@@ -97,11 +104,11 @@ function resolveSlidingWindow(
   patternField: GgufValue | undefined,
   layers: number | undefined,
 ): { slidingWindow?: number; slidingWindowGlobalLayers?: number } {
-  if (!window || window <= 0 || !layers || layers <= 0) return {};
+  if (!window || !Number.isFinite(window) || window <= 0 || !layers || !Number.isFinite(layers) || layers <= 0) return {};
   let globalLayers: number;
   if (Array.isArray(patternField)) {
     globalLayers = patternField.filter((x) => x === false).length; // false = global / full-context layer
-  } else if (typeof patternField === "number" && patternField > 0) {
+  } else if (typeof patternField === "number" && Number.isFinite(patternField) && patternField > 0) {
     globalLayers = Math.floor(layers / patternField);
   } else {
     globalLayers = Math.floor(layers / 6);
@@ -115,10 +122,11 @@ export function parseSizeLabel(label: string | undefined): number | undefined {
   const m = /^([\d.]+)\s*([KMBT])?/i.exec(label.trim());
   if (!m || m[1] === undefined) return undefined;
   const n = parseFloat(m[1]);
-  if (Number.isNaN(n)) return undefined;
+  if (!Number.isFinite(n)) return undefined;
   const mult: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
   const suffix = (m[2] ?? "B").toUpperCase();
-  return n * (mult[suffix] ?? 1e9);
+  const res = n * (Object.hasOwn(mult, suffix) ? mult[suffix]! : 1e9);
+  return Number.isFinite(res) ? res : undefined;
 }
 
 /**
@@ -130,29 +138,31 @@ export function ggufModelInfoFromMetadata(md: Map<string, GgufValue>, tensors: G
   const arch = asString(md.get("general.architecture"));
   const g = (suffix: string): GgufValue | undefined => (arch ? md.get(`${arch}.${suffix}`) : undefined);
 
-  const headCount = asNumber(g("attention.head_count"));
-  const layers = asNumber(g("block_count"));
+  const headCount = asPositiveNumber(g("attention.head_count"));
+  const layers = asPositiveNumber(g("block_count"));
   // head_count_kv may be a scalar OR a per-layer array (Gemma3/4, Qwen3-MoE/Next). Resolve an effective
   // kvHeads; only a truly-absent field falls back to the no-GQA (largest-KV, paging-safe) upper bound.
   const kv = resolveKvHeads(g("attention.head_count_kv"), headCount, layers);
   const kvHeads = kv.kvHeads;
   const kvHeadsAssumed = kv.assumed;
-  const keyLength = asNumber(g("attention.key_length"));
-  const embeddingLength = asNumber(g("embedding_length"));
-  const headDim =
+  const keyLength = asPositiveNumber(g("attention.key_length"));
+  const embeddingLength = asPositiveNumber(g("embedding_length"));
+  const rawHeadDim =
     keyLength ?? (embeddingLength !== undefined && headCount ? embeddingLength / headCount : undefined);
+  const headDim = rawHeadDim !== undefined && Number.isFinite(rawHeadDim) && rawHeadDim > 0 ? rawHeadDim : undefined;
   // key_length is authoritative; the embedding/head_count fallback is wrong for decoupled-head archs
   // (e.g. Gemma fixes head_dim independent of d_model) — flag it as an assumption when it's used.
   const headDimAssumed = keyLength === undefined && headDim !== undefined;
-  const expertCount = asNumber(g("expert_count")) ?? 0;
+  const rawExpertCount = asNumber(g("expert_count"));
+  const expertCount = rawExpertCount !== undefined && rawExpertCount > 0 ? rawExpertCount : 0;
 
   const fileType = asNumber(md.get("general.file_type"));
-  const quant = fileType !== undefined ? FILE_TYPE_TO_QUANT[fileType] : undefined;
+  const quant = fileType !== undefined && Object.hasOwn(FILE_TYPE_TO_QUANT, fileType) ? FILE_TYPE_TO_QUANT[fileType] : undefined;
 
   const sizeLabel = asString(md.get("general.size_label"));
   const counts = computeParams(md, tensors);
   const totalParams =
-    counts.totalParams > 0 ? counts.totalParams : asNumber(md.get("general.parameter_count")) ?? parseSizeLabel(sizeLabel);
+    counts.totalParams > 0 ? counts.totalParams : asPositiveNumber(md.get("general.parameter_count")) ?? parseSizeLabel(sizeLabel);
   const activatedParams = counts.totalParams > 0 ? counts.activatedParams : undefined;
 
   return {
@@ -164,11 +174,11 @@ export function ggufModelInfoFromMetadata(md: Map<string, GgufValue>, tensors: G
     headDim,
     headDimAssumed,
     embeddingLength,
-    contextLength: asNumber(g("context_length")),
-    ...resolveSlidingWindow(asNumber(g("attention.sliding_window")), g("attention.sliding_window_pattern"), layers),
+    contextLength: asPositiveNumber(g("context_length")),
+    ...resolveSlidingWindow(asPositiveNumber(g("attention.sliding_window")), g("attention.sliding_window_pattern"), layers),
     isMoE: expertCount > 0,
     expertCount,
-    activeExperts: asNumber(g("expert_used_count")),
+    activeExperts: asPositiveNumber(g("expert_used_count")),
     quant,
     totalParams,
     activatedParams,

@@ -35,7 +35,7 @@ interface ShowResponse {
 export function quantFromLabel(label: string | undefined): QuantType | undefined {
   if (!label) return undefined;
   const up = label.toUpperCase();
-  return up in BITS_PER_WEIGHT ? (up as QuantType) : undefined;
+  return Object.hasOwn(BITS_PER_WEIGHT, up) ? (up as QuantType) : undefined;
 }
 
 /** registry.ollama.ai/{namespace}/{model}/{tag} manifest path for an Ollama model name. */

@@ -22,7 +22,7 @@ const BOOLEAN_FLAGS = new Set(["json", "experimental", "help", "h"]);
 const VALUE_FLAGS = new Set(["dir", "hf", "ctx", "use-case", "backend"]);
 
 function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: Flags } {
-  const flags: Flags = {};
+  const flags: Flags = Object.create(null) as Flags;
   const positional: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];

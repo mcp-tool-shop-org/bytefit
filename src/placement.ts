@@ -49,11 +49,18 @@ export function placeAndAdmit(
     weightTotal > 0 ? activePerTok * (weightBytes / weightTotal) : 0;
 
   // KV must fit in VRAM alongside whatever weights we keep there.
-  if (kvBytesTotal > usableVram) {
+  if (!Number.isFinite(kvBytesTotal) || kvBytesTotal < 0 || kvBytesTotal > usableVram) {
     return refuse({
       code: "KV_EXCEEDS_VRAM",
       message: `KV cache (${fmtGiB(kvBytesTotal)}) exceeds usable VRAM (${fmtGiB(usableVram)}).`,
       hint: "Lower the context length or use a smaller KV cache type (q8_0 or q4_0).",
+    });
+  }
+  if (!Number.isFinite(weightTotal) || weightTotal < 0 || !Number.isFinite(activePerTok) || activePerTok < 0) {
+    return refuse({
+      code: model.isMoE ? "WONT_FIT_MOE" : "WONT_FIT_DENSE",
+      message: `Invalid model weight footprint (${fmtGiB(weightTotal)}).`,
+      hint: "Provide a valid finite model parameter count or build sizeBytes.",
     });
   }
   const vramForWeights = usableVram - kvBytesTotal;

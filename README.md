@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/bytefit/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/bytefit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/bytefit"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/bytefit/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 **Hardware-aware local-LLM loadout planner.** It tells you the largest, most capable model your

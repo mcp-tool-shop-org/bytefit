@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "bfd8156da9c6f2b60c8a638ff26e7ffb45403438a528ed1edc08a7c99e2ce609",
+          "hash": "581d278b4449324b62a6c255c72e1fea88786cd260aa2aaa0282fa48eb8f1cff",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "66aa9ad2f1bb19c3e991fcfff7c5073ec6bc6183d7729296663906bc69cf4864",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "d430fca979fdc2a7a2dda249bf51f9251649562ef5b81e89b7567479197692f2",
+          "hash": "926d865c8e6d61a69808466ec614d6a6d6f2927f7e3ec7037cf15d7d21e44542",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "ed6ef76684e06e0c33efdf778bedd2e51e01f6a6e5532af012fe8b58835d74cc",
+          "hash": "9821198e7189954c9171c22ea78c7f43e3c2f8dfd6a51a2206e03c9254b5bd3c",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "d72bf0db30ae4a7135ee7c4bb4943d3779a6182077b9d946e50f3890b4ac0769",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -114,6 +122,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "31bf57531009a574f7917718f86379ca145d9d21d649852b283c79fa237dc98f",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
@@ -138,7 +150,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "3edf629ec4513539fdb20f9a2ba66456bd646483d1bd7c18389e7db6949c40b4",
+          "hash": "2b347736ee1648d8a047a37fd9ff3516c9c12dc204697b1b15aa637269a30d3b",
           "path": "README.md"
         },
         {
@@ -154,7 +166,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "a1824dfc020b9da049d0e56391d35e4ee27fa049a4103e5d4d86802802a17812",
+          "hash": "9221ebeecee00c06245554fa4361ab29c2d0a53c6dc71b205da6819cc7dba2ee",
           "path": "SECURITY.md"
         },
         {
@@ -170,11 +182,51 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "5e0fd1c3651f8d1703852cf8425db6f172f05b44b2f8dad665b4ac784792972b",
+          "hash": "9f0448b09a2b370d137b2491ebcd5805610a8137e7ae7eb83a96bd07feff622b",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40eslint/js",
+              "specifier": "@eslint/js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/typescript-eslint",
+              "specifier": "typescript-eslint",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40eslint/js"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/typescript-eslint"
+            }
+          ],
+          "path": "eslint.config.mjs"
+        },
+        {
+          "hash": "76c6477f50e56dc2d0478653d100ee04650f923c0ed7a7ade221adca744ef803",
           "path": "package-lock.json"
         },
         {
-          "hash": "0dcbb1d9ad366928a7704e6efaa9ff364fe60d3e57f1dba603cbd87a50bba0a8",
+          "hash": "12635c81c7b774c68fa1743f159cb6831d823fe4456b3f504d7a2b48668fafab",
           "path": "package.json"
         },
         {
@@ -584,7 +636,7 @@
               "line": 75
             }
           ],
-          "hash": "cd584cca2ece60210d12837ee5fc873bbd81db07981b19c6007e60da6cc92879",
+          "hash": "b8aab851ad607249dbef63d189a096d4d4112a97288d5847bbc9f75f54c78585",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -626,7 +678,7 @@
         {
           "entry": "main",
           "entryRule": 1,
-          "hash": "5bf4541fb417c2db391c6b679ccd69284a44bf8bf919e61a3a0a8849949da30b",
+          "hash": "3872934a848795a8a316025fdd9e29fac65477b57c161213a154c84eaa2ccf64",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -798,7 +850,7 @@
             "kvBytesTotal",
             "usableBytes"
           ],
-          "hash": "3e2fe690d6c844d7188e78bbce4aa6c55591dd3551a40752cf0ed10c3faf421e",
+          "hash": "c199e55cc24e66c59f9b12aeabca451d3ad7a6ffa03921f66de156c861ea24a9",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -836,7 +888,7 @@
             "ggufToModelInfo",
             "parseSizeLabel"
           ],
-          "hash": "dbb1b0edf13571cc6b3f5dba22ed52c484771b7f444957f94141424911a72402",
+          "hash": "dd29565663a21d493188e20d577a92b2810c92d67580a4b06941a830f66b4c24",
           "importOrder": [
             "src/gguf/types.ts",
             "src/types.ts",
@@ -980,7 +1032,7 @@
           "exports": [
             "placeAndAdmit"
           ],
-          "hash": "c9fc480293e5a0d86b95df2d1651142a8a287e12a05aff26ce2d9fca94ab90bc",
+          "hash": "2f7d97c9042de8dd9db420b67d5f37ee35b75785dd12e456472783e3aeb602b2",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -998,7 +1050,7 @@
             "plan",
             "recommend"
           ],
-          "hash": "72d64e70c2e7177b4086b790f80e78fa6c774a63b3e7f78ce43e6fb41deb4faf",
+          "hash": "1c6dc4bc9b50be3a5b501e66d23071df4a2429d62e39829f20505d1e5e82bd2d",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -1054,7 +1106,7 @@
             "pickPrimaryGpu",
             "ramBandwidthBytesPerSec"
           ],
-          "hash": "634918a72f5fcd249e0bcc27ea779454f4dc9977f3db120de5fa40c513bec597",
+          "hash": "a757ae481586ed8766cbb8887953e262f6b6cd94de1c3c780b9aea7c4e9603b4",
           "path": "src/probe/parsers.ts"
         },
         {
@@ -1109,7 +1161,7 @@
             "selectQuant",
             "smallestQuant"
           ],
-          "hash": "3ebb2cf65ee2ecca679a9f0bf2ca8adb301b46cb51445d3f83329cec1e8ed5ac",
+          "hash": "377be76e71d0ebed9a1c394d7db2ef67e3b3f9d4218a078d8d9f1e2f8513097e",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts"
@@ -1125,7 +1177,7 @@
             "moeDecodeEfficiency",
             "predictTokensPerSec"
           ],
-          "hash": "18657db167368977be60f643655c88bf4af326a0b00a9a911fe63e3a5f806e8e",
+          "hash": "f3612a292b059e396515054e818e65ff0bca248c4e781faaf7aa994136530ea2",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts"
@@ -1182,6 +1234,34 @@
             "src/tests/fixtures.ts"
           ],
           "path": "src/tests/footprint.test.ts",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "dd7332a5f2cc14d13285c073f18dc59dfacbb19f4a18b6bc9c54e6d8c3e7bba6",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            }
+          ],
+          "path": "src/tests/fuzz.test.ts",
           "testFramework": "node --test"
         },
         {
@@ -1343,7 +1423,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 17,
+      "testedBy": 18,
       "unresolvedSites": 0
     }
   ],
@@ -1373,7 +1453,23 @@
           "programs": [
             "npm"
           ],
-          "step": "4"
+          "step": "Dependency audit (root)"
+        },
+        {
+          "dir": "",
+          "job": "build-test",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit (site)"
+        },
+        {
+          "dir": "",
+          "job": "build-test",
+          "programs": [
+            "npm"
+          ],
+          "step": "6"
         },
         {
           "dir": "",
@@ -1449,7 +1545,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 47
+          "files": 48
         }
       ],
       "readers": [],
@@ -1461,7 +1557,7 @@
           "matched": true,
           "path": "src/",
           "runKind": "executes",
-          "via": "tsc tsconfig.json"
+          "via": "eslint eslint.config.mjs"
         },
         {
           "job": "build-test",
@@ -1491,6 +1587,12 @@
           "job": "build-test",
           "matched": true,
           "path": "src/tests/footprint.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "build-test",
+          "matched": true,
+          "path": "src/tests/fuzz.test.ts",
           "runKind": "executes"
         },
         {
@@ -1560,7 +1662,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 17,
+      "runsCount": 18,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1576,11 +1678,11 @@
       "tests": [
         {
           "coverage": true,
-          "files": 16,
+          "files": 17,
           "job": "build-test",
           "junit": true,
           "runner": "node --test",
-          "step": "4",
+          "step": "6",
           "through": [
             "npm run verify"
           ]
@@ -1596,6 +1698,7 @@
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "eslint.config.mjs",
             "package-lock.json",
             "package.json",
             "site/astro.config.mjs",
@@ -1765,19 +1868,15 @@
       "commands": [
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
-            "echo",
-            "mkdir",
-            "npm",
-            "popd",
-            "pushd"
+            "echo"
           ],
-          "step": "Install npm >=11.5 in a sandbox for OIDC trusted-publishing auth"
+          "step": "Resolve release tag"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "echo",
             "node"
@@ -1786,7 +1885,7 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
@@ -1794,15 +1893,23 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
           "programs": [
             "npm"
           ],
-          "step": "Build + typecheck + test"
+          "step": "Dependency audit"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "verify",
+          "programs": [
+            "npm"
+          ],
+          "step": "Typecheck + lint + build + test"
+        },
+        {
+          "dir": "",
+          "job": "verify",
           "programs": [
             "npm"
           ],
@@ -1810,35 +1917,119 @@
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "stage-draft",
           "programs": [
-            "awk"
+            "npm"
           ],
-          "step": "Extract release notes from CHANGELOG"
+          "step": "Install dependencies & build"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "stage-draft",
           "programs": [
+            "cat",
+            "mkdir",
+            "npm",
+            "popd",
+            "pushd",
+            "sha256sum"
+          ],
+          "step": "Pack release tarball and checksums"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cosign",
+            "ls"
+          ],
+          "step": "Keyless Cosign sign release artifacts (.sigstore.json)"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh",
+            "mktemp",
+            "node",
+            "rm"
+          ],
+          "step": "Extract release notes and create draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "sed"
+          ],
+          "step": "Strip _authToken from npmrc so OIDC can exchange"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "echo",
+            "node",
+            "npm"
+          ],
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install dependencies & build"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "1",
+            "echo",
             "npm"
           ],
           "step": "Publish to npm with provenance (OIDC trusted publisher)"
         },
         {
           "dir": "",
-          "job": "release",
+          "job": "publish-release",
           "programs": [
             "gh"
           ],
-          "step": "Create GitHub Release"
+          "step": "Publish draft GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
+      "gated": [
+        {
+          "jobs": [
+            "publish-npm",
+            "publish-release",
+            "stage-draft"
+          ],
+          "pushes": false,
+          "sends": [
+            "publishesTo:npm",
+            "packages:{\"dir\":\"\",\"name\":\"@mcptoolshop/bytefit\",\"registry\":\"npm\"}",
+            "releases"
+          ],
+          "stages": [],
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        }
+      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "release",
+          "name": "verify",
           "runsOn": [
             {
               "labels": [
@@ -1855,13 +2046,87 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-npm",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
@@ -1869,16 +2134,18 @@
       "landings": [],
       "mentions": [
         {
-          "job": "release",
+          "job": "stage-draft",
           "path": "CHANGELOG.md"
         },
         {
-          "job": "release",
+          "job": "verify",
           "path": "package.json"
         }
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
+        "contents:read",
         "contents:write",
         "id-token:write"
       ],
@@ -1887,7 +2154,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 47
+          "files": 48
         }
       ],
       "readers": [],
@@ -1895,139 +2162,166 @@
         {
           "built": true,
           "directory": true,
-          "job": "release",
+          "job": "publish-npm",
           "matched": true,
           "path": "src/",
           "runKind": "executes",
-          "via": "tsc tsconfig.json"
+          "via": "tsc tsconfig.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
         },
         {
-          "job": "release",
+          "built": true,
+          "directory": true,
+          "job": "stage-draft",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "tsc tsconfig.json",
+          "when": {
+            "inputs": {
+              "dry_run": false
+            }
+          }
+        },
+        {
+          "built": true,
+          "directory": true,
+          "job": "verify",
+          "matched": true,
+          "path": "src/",
+          "runKind": "executes",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "verify",
           "matched": true,
           "path": "src/tests/catalog.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/cli.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/docs-drift.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/emit.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/footprint.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
+          "matched": true,
+          "path": "src/tests/fuzz.test.ts",
+          "runKind": "executes"
+        },
+        {
+          "job": "verify",
           "matched": true,
           "path": "src/tests/gguf-safety.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/gguf.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/gqa.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/headroom.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/hf.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/placement.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/plan.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/probe.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/quant-risk.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/quant.test.ts",
           "runKind": "executes"
         },
         {
-          "job": "release",
+          "job": "verify",
           "matched": true,
           "path": "src/tests/roofline.test.ts",
           "runKind": "executes"
         }
       ],
-      "runsCount": 17,
-      "secrets": [
-        "GITHUB_TOKEN"
-      ],
+      "runsCount": 18,
+      "secrets": [],
       "sends": {
+        "assets": [
+          "file:dist-tarballs/*",
+          "files"
+        ],
         "deploysPages": false,
         "dispatchesTo": [],
         "opensIssues": false,
         "opensIssuesOnFailure": false,
         "opensPullRequests": false,
-        "packages": [
-          {
-            "dir": "",
-            "name": "@mcptoolshop/bytefit",
-            "registry": "npm"
-          }
-        ],
-        "publishes": true,
-        "publishesTo": [
-          "npm"
-        ],
-        "releases": true
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
       },
       "stages": [],
       "tests": [
         {
-          "files": 16,
-          "job": "release",
+          "files": 17,
+          "job": "verify",
           "runner": "node --test",
-          "step": "Build + typecheck + test",
+          "step": "Typecheck + lint + build + test",
           "through": [
             "npm run verify"
           ]
@@ -2045,10 +2339,81 @@
         }
       ],
       "uses": [
+        "actions/attest-build-provenance",
         "actions/checkout",
-        "actions/setup-node"
+        "actions/setup-node",
+        "sigstore/cosign-installer"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "23 19 * * 6",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -2139,8 +2504,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a5d1913f395134b7001c1aeff59d119d012bc61e",
-    "tracked": 91
+    "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
+    "tracked": 96
   },
   "landings": [
     {
@@ -2239,6 +2604,16 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "@eslint/js",
+      "purl": "pkg:npm/%40eslint/js",
+      "range": "^10.0.1",
+      "version": "10.0.1",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "@types/node",
       "purl": "pkg:npm/%40types/node",
       "range": "^25.5.0",
@@ -2259,10 +2634,40 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "eslint",
+      "purl": "pkg:npm/eslint",
+      "range": "^10.16.0",
+      "version": "10.16.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "typescript",
       "purl": "pkg:npm/typescript",
       "range": "^6.0.2",
       "version": "6.0.3",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "typescript-eslint",
+      "purl": "pkg:npm/typescript-eslint",
+      "range": "^8.75.0",
+      "version": "8.75.0",
       "versionFrom": "package-lock.json"
     },
     {
@@ -2332,6 +2737,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 18,
+  "testFiles": 19,
   "unassigned": []
 }

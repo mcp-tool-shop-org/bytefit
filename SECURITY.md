@@ -2,6 +2,13 @@
 
 bytefit is a local planning tool. By default it makes no external network requests and emits no telemetry.
 
+## Supported Versions
+
+| Version | Supported |
+|---------|-----------|
+| 1.x     | Yes       |
+| < 1.0   | No        |
+
 ## What bytefit does with your system
 
 - **Reads hardware info** via trusted system binaries (`nvidia-smi`) and Node built-ins (`os`) — read-only.
@@ -24,6 +31,20 @@ By default, **no external network**. No telemetry. No persistent state beyond an
 | Supply chain | Zero production dependencies — only Node built-ins at runtime |
 | Opt-in remote fetch (`--hf`) | Off by default; HTTPS to huggingface.co only; Range-bounded header reads (≤16 MiB); no auth/credentials; weights never downloaded |
 
-## Reporting
+## Reporting a Vulnerability
 
-Open a private security advisory on the [repository](https://github.com/mcp-tool-shop-org/bytefit) or email the maintainer. Please do not file public issues for vulnerabilities.
+Please report security vulnerabilities privately via [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/bytefit/security/advisories/new) or by email at **64996768+mcp-tool-shop@users.noreply.github.com**. Please do not file public issues for vulnerabilities.
+
+Include:
+- Description of the vulnerability
+- Steps to reproduce
+- Version affected
+- Potential impact
+
+### Response timeline
+
+| Action | Target |
+|--------|--------|
+| Acknowledge report | 48 hours |
+| Assess severity | 7 days |
+| Release fix | 30 days |

@@ -18,35 +18,63 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 5,
       "assigned": 0,
-      "changed": 1,
+      "changed": 16,
       "moved": 0,
-      "parts": 1,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "ci's push trigger now also names `eslint.config.mjs`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "ci now also runs src/tests/fuzz.test.ts.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "src/tests/fuzz.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs src/tests/fuzz.test.ts.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "src/tests/fuzz.test.ts"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 1 more change to a door.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
+        "sentence": "5 files added and 16 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "cafcb11b62ba9566633e87dfeb697121ecb54f93",
-      "generatedAt": "2026-12-05T18:22:26.816Z"
+      "commit": "a5d1913f395134b7001c1aeff59d119d012bc61e",
+      "generatedAt": "2026-12-05T19:22:18.446Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a5d1913f395134b7001c1aeff59d119d012bc61e",
+  "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (49 files), CSS (2), Astro (1), JavaScript (1) and PowerShell (1). Work enters through 5 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
+  "derived": "6 parts, mostly TypeScript (50 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
   "doors": [
     {
       "builds": [
@@ -64,7 +92,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 47
+          "files": 48
         }
       ],
       "runs": [
@@ -73,6 +101,7 @@
         "src/tests/docs-drift.test.ts",
         "src/tests/emit.test.ts",
         "src/tests/footprint.test.ts",
+        "src/tests/fuzz.test.ts",
         "src/tests/gguf-safety.test.ts",
         "src/tests/gguf.test.ts",
         "src/tests/gqa.test.ts",
@@ -85,15 +114,15 @@
         "src/tests/quant.test.ts",
         "src/tests/roofline.test.ts"
       ],
-      "runsCount": 16,
-      "runsMore": 13,
+      "runsCount": 17,
+      "runsMore": 14,
       "sends": [
         "uploads coverage to Codecov"
       ],
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push touching 10 paths",
+        "on a push touching 11 paths",
         "or by hand"
       ]
     },
@@ -144,7 +173,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 47
+          "files": 48
         }
       ],
       "runs": [
@@ -153,6 +182,7 @@
         "src/tests/docs-drift.test.ts",
         "src/tests/emit.test.ts",
         "src/tests/footprint.test.ts",
+        "src/tests/fuzz.test.ts",
         "src/tests/gguf-safety.test.ts",
         "src/tests/gguf.test.ts",
         "src/tests/gqa.test.ts",
@@ -165,15 +195,38 @@
         "src/tests/quant.test.ts",
         "src/tests/roofline.test.ts"
       ],
-      "runsCount": 16,
-      "runsMore": 13,
+      "runsCount": 17,
+      "runsMore": 14,
       "sends": [
-        "publishes to npm",
-        "creates a GitHub release"
+        "uploads dist-tarballs/* and files named at run time to the release",
+        "publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false)"
       ],
       "stages": [],
       "triggers": [
         "when a tag matching `v*` is pushed",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`23 19 * * 6`), Saturday at 19:23 UTC",
         "or by hand"
       ]
     },
@@ -236,7 +289,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T19:22:18.446Z",
+  "generatedAt": "2026-12-08T16:10:29.411Z",
   "limits": [
     "3 reads go to a path their caller passes, not to this repository.",
     "1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
@@ -265,9 +318,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 18,
+  "testFiles": 19,
   "testedBy": {
-    "src": 17
+    "src": 18
   },
   "testedCodeParts": 1,
   "unnamedWrites": 0,

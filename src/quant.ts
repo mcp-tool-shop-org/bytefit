@@ -2,7 +2,7 @@ import type { ModelMeta, QuantBuild, QuantType } from "./types.js";
 import { BITS_PER_WEIGHT, QUANT_QUALITY_RANK, REASONING_QUANT_FLOOR } from "./constants.js";
 
 export function bytesPerParam(quant: QuantType): number {
-  return BITS_PER_WEIGHT[quant] / 8;
+  return Object.hasOwn(BITS_PER_WEIGHT, quant) ? BITS_PER_WEIGHT[quant] / 8 : NaN;
 }
 
 /** IQ-format quants are built with an importance matrix by construction. */
@@ -19,12 +19,14 @@ export function isImatrixQuant(quant: QuantType): boolean {
  *   risky   — < 4 bits and a legacy non-dynamic quant (quality can drop sharply)
  */
 export function lowBitRisk(build: QuantBuild): "safe" | "imatrix" | "risky" {
-  if (bytesPerParam(build.quant) >= 0.5) return "safe"; // ≥ 4 bits/weight
+  const bpp = bytesPerParam(build.quant);
+  if (!Number.isFinite(bpp)) return "risky";
+  if (bpp >= 0.5) return "safe"; // ≥ 4 bits/weight
   return isImatrixQuant(build.quant) || build.dynamic ? "imatrix" : "risky";
 }
 
 export function quantQualityRank(quant: QuantType): number {
-  return QUANT_QUALITY_RANK[quant];
+  return Object.hasOwn(QUANT_QUALITY_RANK, quant) ? QUANT_QUALITY_RANK[quant] : -1;
 }
 
 /** Total weight bytes for a build of this model (real size if known, else estimated). */
@@ -66,7 +68,9 @@ export function selectQuant(
   const requireFloor = opts.requireFloor ?? false;
   for (const build of rankedBuilds(model)) {
     const weightBytes = buildWeightBytes(model, build);
-    if (weightBytes > weightBudgetBytes) continue;
+    if (!Number.isFinite(weightBytes) || weightBytes < 0 || !Number.isFinite(weightBudgetBytes) || weightBytes > weightBudgetBytes) {
+      continue;
+    }
     const belowReasoningFloor = quantQualityRank(build.quant) < FLOOR_RANK;
     if (requireFloor && belowReasoningFloor) continue;
     return { build, weightBytes, belowReasoningFloor };
@@ -79,6 +83,7 @@ export function smallestQuant(model: ModelMeta): QuantChoice | undefined {
   let best: QuantChoice | undefined;
   for (const build of model.builds) {
     const weightBytes = buildWeightBytes(model, build);
+    if (!Number.isFinite(weightBytes) || weightBytes < 0) continue;
     if (!best || weightBytes < best.weightBytes) {
       best = { build, weightBytes, belowReasoningFloor: quantQualityRank(build.quant) < FLOOR_RANK };
     }
