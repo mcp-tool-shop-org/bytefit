@@ -9,11 +9,18 @@ export function parseNvidiaSmiCsv(
     const t = line.trim();
     if (!t) continue;
     const parts = t.split(",").map((s) => s.trim());
+    if (parts.length < 3) continue;
     const name = parts[0] ?? "";
-    const total = Number(parts[1]);
-    const free = Number(parts[2]);
-    if (!name || Number.isNaN(total) || Number.isNaN(free)) continue;
-    out.push({ name, vramTotalBytes: total * MIB, vramFreeBytes: free * MIB });
+    const totalStr = parts[1] ?? "";
+    const freeStr = parts[2] ?? "";
+    if (!name || totalStr === "" || freeStr === "") continue;
+    const total = Number(totalStr);
+    const free = Number(freeStr);
+    if (!Number.isFinite(total) || total < 0 || !Number.isFinite(free) || free < 0) continue;
+    const vramTotalBytes = total * MIB;
+    const vramFreeBytes = free * MIB;
+    if (!Number.isFinite(vramTotalBytes) || !Number.isFinite(vramFreeBytes)) continue;
+    out.push({ name, vramTotalBytes, vramFreeBytes });
   }
   return out;
 }
@@ -30,26 +37,40 @@ export function pickPrimaryGpu<T extends { vramTotalBytes: number }>(gpus: T[]):
 export function parseMemInfo(text: string): { totalBytes?: number; availableBytes?: number } {
   const kb = (key: string): number | undefined => {
     const m = new RegExp(`^${key}:\\s+(\\d+)\\s*kB`, "m").exec(text);
-    return m && m[1] !== undefined ? Number(m[1]) * 1024 : undefined;
+    if (!m || m[1] === undefined) return undefined;
+    const bytes = Number(m[1]) * 1024;
+    return Number.isFinite(bytes) ? bytes : undefined;
   };
   return { totalBytes: kb("MemTotal"), availableBytes: kb("MemAvailable") };
 }
 
 /** Parse macOS `vm_stat`: usable ≈ (free + inactive) pages × page size. */
 export function parseVmStat(text: string, pageSizeBytes = 4096): { availableBytes?: number } {
+  if (!Number.isFinite(pageSizeBytes) || pageSizeBytes <= 0) return {};
   const pages = (key: string): number | undefined => {
     const m = new RegExp(`${key}:\\s+(\\d+)\\.`, "m").exec(text);
-    return m && m[1] !== undefined ? Number(m[1]) : undefined;
+    if (!m || m[1] === undefined) return undefined;
+    const val = Number(m[1]);
+    return Number.isFinite(val) ? val : undefined;
   };
   const free = pages("Pages free");
   const inactive = pages("Pages inactive");
   if (free === undefined && inactive === undefined) return {};
-  return { availableBytes: ((free ?? 0) + (inactive ?? 0)) * pageSizeBytes };
+  const availableBytes = ((free ?? 0) + (inactive ?? 0)) * pageSizeBytes;
+  return Number.isFinite(availableBytes) ? { availableBytes } : {};
 }
 
 /** RAM bandwidth from effective transfer rate (MT/s), channel count, and per-channel width (bits). */
 export function ramBandwidthBytesPerSec(mtPerSec: number, channels: number, dataWidthBits = 64): number {
-  return mtPerSec * (dataWidthBits / 8) * channels * 1_000_000;
+  if (
+    !Number.isFinite(mtPerSec) || mtPerSec <= 0 ||
+    !Number.isFinite(channels) || channels <= 0 ||
+    !Number.isFinite(dataWidthBits) || dataWidthBits <= 0
+  ) {
+    return 0;
+  }
+  const bw = mtPerSec * (dataWidthBits / 8) * channels * 1_000_000;
+  return Number.isFinite(bw) ? bw : 0;
 }
 
 /**
@@ -67,12 +88,12 @@ export function parseWin32Memory(csv: string): { mtPerSec?: number; dimmCount: n
     const configured = Number(parts[0]);
     const speed = Number(parts[1]);
     const dw = Number(parts[2]);
-    const eff = !Number.isNaN(configured) && configured > 0 ? configured : speed;
-    if (!Number.isNaN(eff) && eff > 0) {
+    const eff = Number.isFinite(configured) && configured > 0 ? configured : speed;
+    if (Number.isFinite(eff) && eff > 0) {
       mt = Math.max(mt, eff);
       dimmCount++;
     }
-    if (!Number.isNaN(dw) && dw > 0) dataWidthBits = dw;
+    if (Number.isFinite(dw) && dw > 0) dataWidthBits = dw;
   }
   return { mtPerSec: mt > 0 ? mt : undefined, dimmCount, dataWidthBits };
 }

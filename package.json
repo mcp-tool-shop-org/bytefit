@@ -15,8 +15,10 @@
     }
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings 0 src",
     "build": "tsc",
-    "verify": "tsc && node --test dist/tests/*.test.js",
+    "verify": "tsc --noEmit && eslint --max-warnings 0 src && tsc && node --test dist/tests/*.test.js",
     "test": "node --test dist/tests/*.test.js",
     "test:coverage": "c8 --reporter=lcov --reporter=text node --test dist/tests/*.test.js",
     "prepublishOnly": "npm run build"
@@ -58,9 +60,13 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^25.5.0",
     "c8": "^11.0.0",
-    "typescript": "^6.0.2"
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.75.0"
   },
   "overrides": {
     "glob": "14.0.7",

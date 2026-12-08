@@ -276,5 +276,5 @@ function scoreLoadout(model: ModelMeta, loadout: Loadout, interactive: boolean):
     const t = loadout.predictedTokensPerSec ?? 0;
     score += Math.min(0.2, Math.max(0, (t - INTERACTIVE_MIN_TOK_PER_SEC) / 200));
   }
-  return score;
+  return Number.isFinite(score) ? score : -Infinity;
 }

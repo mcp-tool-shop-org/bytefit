@@ -9,7 +9,7 @@ import { BANDWIDTH_EFFICIENCY, MOE_CEILING, MOE_OVERHEAD_GB, GB } from "./consta
  */
 export function moeDecodeEfficiency(activeBytes: number): number {
   const activeGB = activeBytes / GB;
-  if (!(activeGB > 0)) return BANDWIDTH_EFFICIENCY;
+  if (!Number.isFinite(activeGB) || !(activeGB > 0)) return BANDWIDTH_EFFICIENCY;
   return MOE_CEILING * (activeGB / (activeGB + MOE_OVERHEAD_GB));
 }
 
