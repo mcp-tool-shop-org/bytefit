@@ -190,7 +190,7 @@ jobs:
 
   publish-npm:
     name: Publish to npm via OIDC
-    needs: stage-draft
+    needs: [verify, stage-draft]
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -249,7 +249,7 @@ jobs:
 
   publish-release:
     name: Seal immutable GitHub Release
-    needs: publish-npm
+    needs: [verify, publish-npm]
     if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
