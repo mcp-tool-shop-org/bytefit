@@ -4,6 +4,22 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres to
 [SemVer](https://semver.org/).
 
+## [1.0.1] - 2026-12-08
+
+### Security
+- Hardened supply-chain & CI workflows for OpenSSF Scorecard and Best Practices passing compliance (SHA-pinned GitHub Actions, Dependabot configuration, hardened permissions, `SECURITY.md` / `CONTRIBUTING.md`).
+- Added SLSA build provenance attestation, keyless Cosign signing (`.sigstore.json`), and OIDC trusted publishing to the release workflow.
+- Remediated transitive dependency advisories (`glob`, `minimatch`, `cross-spawn`, `devalue`, `brace-expansion`).
+
+### Added
+- Property-based fuzz tests (`src/tests/fuzz.test.ts`) using `fast-check` and tighter input/bounds hardening across parsers and planners.
+- Codecov OIDC coverage/JUnit reporting and `@dogfood-lab/atlas` structure verification in CI.
+
+### Fixed
+- Guarded `usableBytes()` against extreme float64 overflow/negative inputs surfaced by property-based fuzz testing.
+- Fixed `release.yml` job `needs:` arrays (`publish-npm` and `publish-release`) to include `verify` so `needs.verify.outputs.*` resolves on tag pushes, and added manual `workflow_dispatch` support.
+- Migrated `site/` to Astro 7 and ensured PR CI triggers run without path gating.
+
 ## [1.0.0] — 2026-06-01
 
 First stable release. bytefit plans local-LLM loadouts end-to-end: probe your hardware, rank your

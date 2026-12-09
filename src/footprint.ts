@@ -57,14 +57,15 @@ export function usableBytes(
   usableFraction: number,
 ): number {
   if (
-    !Number.isFinite(freeBytes) ||
-    !Number.isFinite(totalBytes) ||
-    !Number.isFinite(fixedHeadroomBytes) ||
-    !Number.isFinite(usableFraction)
+    !nonNegFinite(freeBytes) ||
+    !nonNegFinite(totalBytes) ||
+    !nonNegFinite(fixedHeadroomBytes) ||
+    !nonNegFinite(usableFraction)
   ) {
     return 0;
   }
-  return Math.max(0, Math.min(freeBytes - fixedHeadroomBytes, totalBytes * usableFraction));
+  const result = Math.max(0, Math.min(freeBytes - fixedHeadroomBytes, totalBytes * usableFraction));
+  return Number.isFinite(result) ? result : 0;
 }
 
 export { buildWeightBytes };
