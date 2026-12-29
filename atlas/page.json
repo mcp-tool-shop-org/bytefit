@@ -18,40 +18,69 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 2,
+      "added": 1,
       "assigned": 0,
-      "changed": 22,
+      "changed": 10,
       "moved": 0,
-      "parts": 3,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "door",
-        "sentence": "ci now also runs src/tests/safe-io.test.ts.",
+        "sentence": "ci now also runs src/tests/site-a11y.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "src/tests/safe-io.test.ts"
+          "src/tests/site-a11y.test.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs src/tests/safe-io.test.ts.",
+        "sentence": "Release now also runs src/tests/site-a11y.test.ts.",
         "subjects": [
           ".github/workflows/release.yml",
-          "src/tests/safe-io.test.ts"
+          "src/tests/site-a11y.test.ts"
         ]
       },
       {
+        "kind": "landing",
+        "sentence": ".github/dependabot.yml is now read by src/tests/site-a11y.test.ts.",
+        "subjects": [
+          ".github/dependabot.yml",
+          "src/tests/site-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/ is now read by src/tests/site-a11y.test.ts.",
+        "subjects": [
+          "site/",
+          "src/tests/site-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/astro.config.mjs is now read by src/tests/site-a11y.test.ts.",
+        "subjects": [
+          "site/astro.config.mjs",
+          "src/tests/site-a11y.test.ts"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 3 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "2 files added and 22 changed content, across 3 parts.",
+        "sentence": "1 file added and 10 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
-      "generatedAt": "2026-12-08T16:10:29.411Z"
+      "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
+      "generatedAt": "2026-12-29T20:39:05.983Z"
     },
     "unchanged": false
   },
@@ -60,9 +89,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
+  "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (52 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
+  "derived": "6 parts, mostly TypeScript (53 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
   "doors": [
     {
       "builds": [
@@ -80,7 +109,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 50
+          "files": 51
         }
       ],
       "runs": [
@@ -101,10 +130,11 @@
         "src/tests/quant-risk.test.ts",
         "src/tests/quant.test.ts",
         "src/tests/roofline.test.ts",
-        "src/tests/safe-io.test.ts"
+        "src/tests/safe-io.test.ts",
+        "src/tests/site-a11y.test.ts"
       ],
-      "runsCount": 18,
-      "runsMore": 15,
+      "runsCount": 19,
+      "runsMore": 16,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -162,7 +192,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 50
+          "files": 51
         }
       ],
       "runs": [
@@ -183,10 +213,11 @@
         "src/tests/quant-risk.test.ts",
         "src/tests/quant.test.ts",
         "src/tests/roofline.test.ts",
-        "src/tests/safe-io.test.ts"
+        "src/tests/safe-io.test.ts",
+        "src/tests/site-a11y.test.ts"
       ],
-      "runsCount": 18,
-      "runsMore": 15,
+      "runsCount": 19,
+      "runsMore": 16,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false)"
@@ -279,7 +310,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:39:05.983Z",
+  "generatedAt": "2026-12-29T20:46:33.753Z",
   "limits": [
     "2 reads go to a path their caller passes, not to this repository.",
     "1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
@@ -308,7 +339,7 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 20,
+  "testFiles": 21,
   "testedBy": {
     "src": 19
   },

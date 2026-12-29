@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "581d278b4449324b62a6c255c72e1fea88786cd260aa2aaa0282fa48eb8f1cff",
+          "hash": "0ae90f9443b8b4421165a2123a7580fd7ec97f1f41db09e1c38206c05d6975ea",
           "path": ".github/dependabot.yml"
         },
         {
@@ -118,7 +118,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "35174b597c078cf49dee859a2b0faecc58aeb1c052c7bedea5ae099ddfe42a2d",
+          "hash": "d8d20c36c8c5cc567c65d89dc80815ea0680750b7a26131be796b83e1f9987a1",
           "path": "CHANGELOG.md"
         },
         {
@@ -222,11 +222,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "ae9495c13b61dd5e9616d51f29ae9184ac32d9877db996f22e7d5e021460918a",
+          "hash": "18c354c33acf5eb68dbf055fddd24e5064d861a94756fd897ba8700a5e06cf69",
           "path": "package-lock.json"
         },
         {
-          "hash": "63479a476289df3e8f748e1867d38c0227ddf21db2f544aa9b3a8a5f81cbc7ff",
+          "hash": "6460cff819d84ad7c4e795fcc64eb6194d7557e1d7c2f37ec70c440104cd22cf",
           "path": "package.json"
         },
         {
@@ -253,7 +253,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "62996f03a0b89975c61cdf5fc4e90f8432d37b69adf11d35acf4d18f5eda2821",
+          "hash": "ca67d46fa35d8acd876f700bb7318c82e8524bf86c4eef0200e2571885c4828e",
           "importNames": [
             {
               "form": "import",
@@ -309,11 +309,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
+          "hash": "295b7f6c7f2145177af4ad2d8299e1bb8ebeec0aa43c58ec75b8d249715e2eb1",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "ede5fe47605b55555e8d3ed7b2eb904e0c9b03a975348882ae0a870ef5b98bb7",
+          "hash": "220a655b00e4a652956b47a1e3157a073748c269bad9f6a56000b9da69410199",
           "path": "site/package.json"
         },
         {
@@ -378,7 +378,7 @@
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "ecce10d4fa8ae8404be59999cbf50d6eb0e62c8cc47f9b46909f9a8bfc3e47ad",
           "importNames": [
             {
               "form": "import",
@@ -512,7 +512,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "b17173f07c0db8b532533b5de48035355a12d9582f0918d75b12214b07d53a17",
+          "hash": "91d1c40e36a52bca68e70c56a1cb516b1eb0c8b79077302e2d76864f77fab5cb",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -650,20 +650,20 @@
             {
               "in": "ollamaFetch",
               "kind": "catch",
-              "line": 96
+              "line": 102
             },
             {
               "in": "ollamaFetch",
               "kind": "catch",
-              "line": 115
+              "line": 121
             },
             {
               "in": "resolveOllamaModel",
               "kind": "catch",
-              "line": 138
+              "line": 144
             }
           ],
-          "hash": "b14bedd5b6f8a150cfff24c7008c204f91d84ca2e63a06e6267964906c5c1ad4",
+          "hash": "eaf0bfacc11eb18c3796e07b6b929c91d30206667c3254a7ccf94408b8150696",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -1665,6 +1665,14 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "63021590c9d70a3870ca44f2b93fa65de5accd637a6d0df8a5b6c1e9a00c9292",
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "path": "src/tests/site-a11y.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "e6884578525ed5e50a7a2a5490f9b7dba7f5bb32a58dc8254466f0c1254f38b3",
           "path": "src/types.ts"
         }
@@ -1828,7 +1836,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 50
+          "files": 51
         }
       ],
       "readers": [],
@@ -1949,9 +1957,15 @@
           "matched": true,
           "path": "src/tests/safe-io.test.ts",
           "runKind": "executes"
+        },
+        {
+          "job": "build-test",
+          "matched": true,
+          "path": "src/tests/site-a11y.test.ts",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 19,
+      "runsCount": 20,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1967,7 +1981,7 @@
       "tests": [
         {
           "coverage": true,
-          "files": 18,
+          "files": 19,
           "job": "build-test",
           "junit": true,
           "runner": "node --test",
@@ -2443,7 +2457,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 50
+          "files": 51
         }
       ],
       "readers": [],
@@ -2592,9 +2606,15 @@
           "matched": true,
           "path": "src/tests/safe-io.test.ts",
           "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "src/tests/site-a11y.test.ts",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 19,
+      "runsCount": 20,
       "secrets": [],
       "sends": {
         "assets": [
@@ -2613,7 +2633,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 18,
+          "files": 19,
           "job": "verify",
           "runner": "node --test",
           "step": "Typecheck + lint + build + test",
@@ -2799,10 +2819,22 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
-    "tracked": 98
+    "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
+    "tracked": 99
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/dependabot.yml",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -2856,6 +2888,48 @@
     {
       "readers": [
         {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "existsSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/astro.config.mjs",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/package.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "site/astro.config.mjs",
           "call": "content-collection",
           "confidence": "ast"
@@ -2874,6 +2948,30 @@
       ],
       "target": "site/src/content/docs/handbook",
       "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/pages/index.astro",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/styles/starlight-custom.css",
+      "writers": []
     }
   ],
   "manifests": [
@@ -2882,7 +2980,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "name": "site",
@@ -2981,8 +3079,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -3027,11 +3125,11 @@
       "name": "@mcptoolshop/bytefit",
       "purl": "pkg:npm/%40mcptoolshop/bytefit",
       "repository": "https://github.com/mcp-tool-shop-org/bytefit",
-      "version": "1.0.1"
+      "version": "1.0.2"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 20,
+  "testFiles": 21,
   "unassigned": []
 }

@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres to
 [SemVer](https://semver.org/).
 
+## [1.0.2] - 2026-12-29
+
+### Security
+- Added `src/catalog/safe-io.ts` enforcing strict path containment, streaming byte caps across HTTP 200/206 responses, request timeout cleanup, and allowlisted HTTPS redirects.
+- Hardened root and `/site` dependency trees (`semver >= 7.8.6`, `@mcptoolshop/site-theme@^2.4.1`, `domutils`, `css-what`, `postcss-selector-parser`) clearing all moderate and high `npm audit` findings and added grouped `/site` Dependabot security updates.
+
+### Performance
+- Replaced multi-pass GGUF inspection with a single-pass streaming reader (`parseGgufStream` with `skipPrefixes: ["tokenizer."]`, fixed-width array offset seeks, zero offset-0 re-reads).
+- Parallelized hardware probing with catalog loading, added two-phase `plan <id>` single-model hydration, and tightened `ollamaFetch` fast-fail handling with zero leaked timers.
+
+### Accessibility
+- Fixed Starlight light-mode WCAG 2.2 AA cyan contrast tokens (`#0e7490` / `#164e63` / `#cffafe`), cleared duplicate handbook logo alt text (`logo.alt: ''`), and added mobile `<details>` Escape/hash-link dismissal.
+
 ## [1.0.1] - 2026-12-08
 
 ### Security
