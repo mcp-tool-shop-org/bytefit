@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { isAbsolute, relative, resolve } from "node:path";
 import fc from "fast-check";
 import {
   BITS_PER_WEIGHT,
@@ -453,8 +454,14 @@ test("fuzz: hardware/manifest parsers never throw or produce NaN/Infinity", () =
 
   fc.assert(
     fc.property(fc.string({ maxLength: 64 }), fc.string({ maxLength: 64 }), (dir, name) => {
-      const p = ollamaManifestPath(dir, name);
-      assert.equal(typeof p, "string");
+      try {
+        const p = ollamaManifestPath(dir, name);
+        assert.equal(typeof p, "string");
+        const rel = relative(resolve(dir), resolve(p));
+        assert.ok(rel.length > 0 && !rel.startsWith("..") && !isAbsolute(rel));
+      } catch (err) {
+        assert.ok(err instanceof Error);
+      }
       const b = blobPathFromManifest(dir, { layers: [{ mediaType: "application/vnd.ollama.image.model", digest: name }] });
       assert.ok(b === undefined || typeof b === "string");
     }),

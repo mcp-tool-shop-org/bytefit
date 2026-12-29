@@ -11,3 +11,10 @@ export interface CatalogEntry {
   installedBytes?: number;
   note?: string;
 }
+
+/** Lightweight catalog index item for two-phase lookup (hydrates only the selected model). */
+export interface CatalogIndexEntry {
+  id: string;
+  source: ModelSource;
+  resolve: () => Promise<CatalogEntry | undefined>;
+}

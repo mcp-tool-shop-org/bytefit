@@ -1,20 +1,53 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   probe,
   catalogFromOllama,
   catalogFromDir,
   catalogFromHuggingFace,
+  indexOllamaModels,
+  indexLocalDir,
+  indexHuggingFaceRepo,
   recommend,
   plan,
   emit,
   GiB,
   type Backend,
   type CatalogEntry,
+  type CatalogIndexEntry,
   type PlanOptions,
+  type ProbeOptions,
+  type ProbeResult,
   type UseCase,
 } from "./index.js";
 
 type Flags = Record<string, string | boolean>;
+
+export interface CliDeps {
+  probe: (opts?: ProbeOptions) => Promise<ProbeResult>;
+  catalogFromOllama: () => Promise<CatalogEntry[]>;
+  catalogFromDir: (dir: string) => Promise<CatalogEntry[]>;
+  catalogFromHuggingFace: (repo: string) => Promise<CatalogEntry[]>;
+  indexOllamaModels: () => Promise<CatalogIndexEntry[]>;
+  indexLocalDir: (dir: string) => Promise<CatalogIndexEntry[]>;
+  indexHuggingFaceRepo: (repo: string) => Promise<CatalogIndexEntry[]>;
+  log: (line: string) => void;
+  error: (line: string) => void;
+}
+
+const DEFAULT_DEPS: CliDeps = {
+  probe,
+  catalogFromOllama: () => catalogFromOllama(),
+  catalogFromDir: (dir) => catalogFromDir(dir),
+  catalogFromHuggingFace: (repo) => catalogFromHuggingFace(repo),
+  indexOllamaModels: () => indexOllamaModels(),
+  indexLocalDir: (dir) => indexLocalDir(dir),
+  indexHuggingFaceRepo: (repo) => indexHuggingFaceRepo(repo),
+  log: (line) => console.log(line),
+  error: (line) => console.error(line),
+};
 
 /** Flags that never take a value (so they can't swallow the following positional, e.g. the model id). */
 const BOOLEAN_FLAGS = new Set(["json", "experimental", "help", "h"]);
@@ -63,15 +96,26 @@ function planOptions(flags: Flags): PlanOptions {
   return o;
 }
 
-async function gatherCatalog(flags: Flags): Promise<CatalogEntry[]> {
-  const entries = await catalogFromOllama();
-  if (typeof flags.dir === "string") entries.push(...(await catalogFromDir(flags.dir)));
-  if (typeof flags.hf === "string") entries.push(...(await catalogFromHuggingFace(flags.hf)));
-  return entries;
+/** Run enabled catalog sources concurrently while preserving deterministic output order (Ollama, --dir, --hf). */
+async function gatherCatalog(flags: Flags, deps: CliDeps): Promise<CatalogEntry[]> {
+  const tasks: Array<Promise<CatalogEntry[]>> = [deps.catalogFromOllama()];
+  if (typeof flags.dir === "string") tasks.push(deps.catalogFromDir(flags.dir));
+  if (typeof flags.hf === "string") tasks.push(deps.catalogFromHuggingFace(flags.hf));
+  const groups = await Promise.all(tasks);
+  return groups.flat();
 }
 
-function printHelp(): void {
-  console.log(`bytefit — hardware-aware local-LLM loadout planner
+/** Run enabled lightweight indexers concurrently while preserving deterministic order (Ollama, --dir, --hf). */
+async function indexCatalog(flags: Flags, deps: CliDeps): Promise<CatalogIndexEntry[]> {
+  const tasks: Array<Promise<CatalogIndexEntry[]>> = [deps.indexOllamaModels()];
+  if (typeof flags.dir === "string") tasks.push(deps.indexLocalDir(flags.dir));
+  if (typeof flags.hf === "string") tasks.push(deps.indexHuggingFaceRepo(flags.hf));
+  const groups = await Promise.all(tasks);
+  return groups.flat();
+}
+
+function printHelp(log: (line: string) => void): void {
+  log(`bytefit — hardware-aware local-LLM loadout planner
 
 Usage:
   bytefit probe                      Detect GPU / VRAM / RAM / NVMe and print the hardware profile
@@ -92,12 +136,13 @@ Models are read from Ollama (OLLAMA_HOST, default 127.0.0.1:11434) and any --dir
 Exit codes: 0 ok · 1 not found / refused · 2 usage error.`);
 }
 
-async function main(): Promise<number> {
-  const { cmd, positional, flags } = parseArgs(process.argv.slice(2));
+export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): Promise<number> {
+  const deps: CliDeps = depsOverride ? { ...DEFAULT_DEPS, ...depsOverride } : DEFAULT_DEPS;
+  const { cmd, positional, flags } = parseArgs(argv);
   const json = flags.json === true;
 
   if (cmd === "help" || flags.help === true || flags.h === true) {
-    printHelp();
+    printHelp(deps.log);
     return 0;
   }
 
@@ -106,105 +151,131 @@ async function main(): Promise<number> {
   if (flags.ctx !== undefined) {
     const c = typeof flags.ctx === "string" ? Number(flags.ctx) : NaN;
     if (!Number.isInteger(c) || c <= 0 || c > 1_048_576) {
-      console.error(`bad --ctx '${String(flags.ctx)}' — expected a positive integer up to 1048576`);
+      deps.error(`bad --ctx '${String(flags.ctx)}' — expected a positive integer up to 1048576`);
       return 2;
     }
   }
   // Reject an unrecognized --use-case at the boundary (it gates the quant floor) — parity with --backend/--ctx.
   if (typeof flags["use-case"] === "string" && !["reasoning", "chat", "bulk"].includes(flags["use-case"])) {
-    console.error(`bad --use-case '${flags["use-case"]}' — expected: reasoning | chat | bulk`);
+    deps.error(`bad --use-case '${flags["use-case"]}' — expected: reasoning | chat | bulk`);
     return 2;
   }
 
   if (cmd === "probe") {
-    const hw = await probe({ measureDisk: flags.experimental === true });
-    if (json) return console.log(JSON.stringify(hw, null, 2)), 0;
-    console.log(`${hw.gpu.name}  ${gi(hw.vramBytes)} GiB VRAM (${gi(hw.vramFreeBytes)} free) @ ${gbps(hw.vramBandwidthBytesPerSec)} GB/s`);
-    console.log(`RAM  ${gi(hw.ramBytes)} GiB (${gi(hw.ramFreeBytes)} free) @ ${(hw.ramBandwidthBytesPerSec / 1e9).toFixed(1)} GB/s`);
-    if (hw.nvmeReadBytesPerSec) console.log(`NVMe ${(hw.nvmeReadBytesPerSec / 1e9).toFixed(2)} GB/s`);
-    for (const n of hw.notes) console.log(`note: ${n}`);
+    const hw = await deps.probe({ measureDisk: flags.experimental === true });
+    if (json) return deps.log(JSON.stringify(hw, null, 2)), 0;
+    deps.log(`${hw.gpu.name}  ${gi(hw.vramBytes)} GiB VRAM (${gi(hw.vramFreeBytes)} free) @ ${gbps(hw.vramBandwidthBytesPerSec)} GB/s`);
+    deps.log(`RAM  ${gi(hw.ramBytes)} GiB (${gi(hw.ramFreeBytes)} free) @ ${(hw.ramBandwidthBytesPerSec / 1e9).toFixed(1)} GB/s`);
+    if (hw.nvmeReadBytesPerSec) deps.log(`NVMe ${(hw.nvmeReadBytesPerSec / 1e9).toFixed(2)} GB/s`);
+    for (const n of hw.notes) deps.log(`note: ${n}`);
     return 0;
   }
 
   if (cmd === "recommend") {
-    const hw = await probe({ measureDisk: flags.experimental === true });
-    const cat = await gatherCatalog(flags);
+    const [hw, cat] = await Promise.all([
+      deps.probe({ measureDisk: flags.experimental === true }),
+      gatherCatalog(flags, deps),
+    ]);
     const recs = recommend(hw, cat.map((e) => e.model), planOptions(flags));
-    if (json) return console.log(JSON.stringify(recs.map((r) => r.loadout), null, 2)), 0;
-    console.log(`${hw.gpu.name} / ${gi(hw.vramBytes)} GiB VRAM / ${gi(hw.ramBytes)} GiB RAM — ${cat.length} models, ${recs.length} runnable:\n`);
-    if (cat.length === 0) console.log("No models found — is Ollama running? (run `ollama serve`) Or pass --dir <gguf-folder>.\n");
+    if (json) return deps.log(JSON.stringify(recs.map((r) => r.loadout), null, 2)), 0;
+    deps.log(`${hw.gpu.name} / ${gi(hw.vramBytes)} GiB VRAM / ${gi(hw.ramBytes)} GiB RAM — ${cat.length} models, ${recs.length} runnable:\n`);
+    if (cat.length === 0) deps.log("No models found — is Ollama running? (run `ollama serve`) Or pass --dir <gguf-folder>.\n");
     for (const r of recs) {
       const l = r.loadout;
       // Surface the KV upper-bound caveat here (not just in `plan`): when a GGUF omits head_count_kv we
       // assume no-GQA (max KV), which can force a conservative DEGRADED verdict — say so where it shows.
       const kvCaveat = l.reasoning.some((s) => s.includes("upper bound")) ? "  * KV upper-bound (may fit a faster tier)" : "";
-      console.log(
+      deps.log(
         `  ${l.modelId.padEnd(24)} ${l.verdict.toUpperCase().padEnd(9)} ${l.quant} ${l.kvCacheType} ctx${l.contextLength}  ~${(l.predictedTokensPerSec ?? 0).toFixed(0)} tok/s  [${l.placement?.tier}]${kvCaveat}`,
       );
     }
-    for (const n of hw.notes) console.log(`note: ${n}`);
+    for (const n of hw.notes) deps.log(`note: ${n}`);
     return 0;
   }
 
   if (cmd === "plan") {
     const id = positional[0];
     if (!id) {
-      console.error("usage: bytefit plan <model-id> [--backend llama.cpp|ollama|lmstudio] [--ctx N] [--use-case chat|reasoning|bulk] [--experimental]");
+      deps.error("usage: bytefit plan <model-id> [--backend llama.cpp|ollama|lmstudio] [--ctx N] [--use-case chat|reasoning|bulk] [--experimental]");
       return 2;
     }
     const backendArg = typeof flags.backend === "string" ? flags.backend : "llama.cpp";
     const valid: Backend[] = ["llama.cpp", "ollama", "lmstudio"];
     if (!valid.includes(backendArg as Backend)) {
-      console.error(`unknown backend '${backendArg}' (use: ${valid.join(" | ")})`);
+      deps.error(`unknown backend '${backendArg}' (use: ${valid.join(" | ")})`);
       return 2;
     }
-    const hw = await probe({ measureDisk: flags.experimental === true });
-    const cat = await gatherCatalog(flags);
+    const [hw, indexed] = await Promise.all([
+      deps.probe({ measureDisk: flags.experimental === true }),
+      indexCatalog(flags, deps),
+    ]);
     // Deterministic resolution: exact id wins; otherwise a prefix must be UNIQUE (no arbitrary pick).
-    const exact = cat.find((e) => e.id === id);
-    const prefixed = cat.filter((e) => e.id.startsWith(id));
-    const entry = exact ?? (prefixed.length === 1 ? prefixed[0] : undefined);
-    if (!entry) {
+    const exact = indexed.find((e) => e.id === id);
+    const prefixed = indexed.filter((e) => e.id.startsWith(id));
+    const matched = exact ?? (prefixed.length === 1 ? prefixed[0] : undefined);
+    if (!matched) {
       if (prefixed.length > 1) {
-        console.error(`model '${id}' is ambiguous — matches: ${prefixed.map((e) => e.id).join(", ")}`);
+        deps.error(`model '${id}' is ambiguous — matches: ${prefixed.map((e) => e.id).join(", ")}`);
         return 2;
       }
-      console.error(
-        cat.length
-          ? `model '${id}' not found. Available: ${cat.map((e) => e.id).join(", ")}`
+      deps.error(
+        indexed.length
+          ? `model '${id}' not found. Available: ${indexed.map((e) => e.id).join(", ")}`
+          : `model '${id}' not found — catalog is empty. Is Ollama running? (run \`ollama serve\`) or pass --dir <gguf-folder>.`,
+      );
+      return 1;
+    }
+    const entry = await matched.resolve();
+    if (!entry) {
+      const others = indexed.filter((e) => e.id !== matched.id).map((e) => e.id);
+      deps.error(
+        others.length
+          ? `model '${id}' not found. Available: ${others.join(", ")}`
           : `model '${id}' not found — catalog is empty. Is Ollama running? (run \`ollama serve\`) or pass --dir <gguf-folder>.`,
       );
       return 1;
     }
     const lo = plan({ hardware: hw, model: entry.model, options: planOptions(flags) });
     const out = emit(lo, backendArg as Backend);
-    if (json) return console.log(JSON.stringify({ loadout: lo, command: out }, null, 2)), 0;
+    if (json) return deps.log(JSON.stringify({ loadout: lo, command: out }, null, 2)), 0;
 
-    console.log(
+    deps.log(
       `${lo.modelId}: ${lo.verdict.toUpperCase()}${lo.quant ? ` ${lo.quant} ${lo.kvCacheType} ctx${lo.contextLength}` : ""}${lo.predictedTokensPerSec ? ` ~${lo.predictedTokensPerSec.toFixed(0)} tok/s` : ""}`,
     );
-    for (const line of lo.reasoning) console.log(`  - ${line}`);
-    if (lo.refusal) console.log(`  REFUSED [${lo.refusal.code}]: ${lo.refusal.message}\n  hint: ${lo.refusal.hint}`);
-    console.log(`\n${out.backend}:`);
-    if (out.commandLine) console.log(`  ${out.commandLine}`);
-    if (out.env && Object.keys(out.env).length) console.log(`  env: ${Object.entries(out.env).map(([k, v]) => `${k}=${v}`).join(" ")}`);
-    if (out.options && Object.keys(out.options).length) console.log(`  options: ${JSON.stringify(out.options)}`);
-    for (const w of out.warnings) console.log(`  ! ${w}`);
+    for (const line of lo.reasoning) deps.log(`  - ${line}`);
+    if (lo.refusal) deps.log(`  REFUSED [${lo.refusal.code}]: ${lo.refusal.message}\n  hint: ${lo.refusal.hint}`);
+    deps.log(`\n${out.backend}:`);
+    if (out.commandLine) deps.log(`  ${out.commandLine}`);
+    if (out.env && Object.keys(out.env).length) deps.log(`  env: ${Object.entries(out.env).map(([k, v]) => `${k}=${v}`).join(" ")}`);
+    if (out.options && Object.keys(out.options).length) deps.log(`  options: ${JSON.stringify(out.options)}`);
+    for (const w of out.warnings) deps.log(`  ! ${w}`);
     return 0;
   }
 
-  console.error(`unknown command '${cmd}' (use: probe | recommend | plan <model>)`);
+  deps.error(`unknown command '${cmd}' (use: probe | recommend | plan <model>)`);
   return 2;
 }
 
-main()
-  .then((code) => process.exit(code))
-  .catch((err) => {
-    // Redacted structured error by default; the full stack (with host paths) only under BYTEFIT_DEBUG.
-    if (process.env.BYTEFIT_DEBUG) console.error(err);
-    else
-      console.error(
-        `bytefit: internal error [RUNTIME_ERROR]: ${err instanceof Error ? err.message : String(err)}\n  hint: re-run with BYTEFIT_DEBUG=1 for the full stack.`,
-      );
-    process.exit(1);
-  });
+function isMainModule(): boolean {
+  const arg1 = process.argv[1];
+  if (!arg1) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(arg1);
+  } catch {
+    return resolve(fileURLToPath(import.meta.url)) === resolve(arg1);
+  }
+}
+
+if (isMainModule()) {
+  runCli(process.argv.slice(2))
+    .then((code) => process.exit(code))
+    .catch((err) => {
+      // Redacted structured error by default; the full stack (with host paths) only under BYTEFIT_DEBUG.
+      if (process.env.BYTEFIT_DEBUG) console.error(err);
+      else
+        console.error(
+          `bytefit: internal error [RUNTIME_ERROR]: ${err instanceof Error ? err.message : String(err)}\n  hint: re-run with BYTEFIT_DEBUG=1 for the full stack.`,
+        );
+      process.exit(1);
+    });
+}

@@ -1,12 +1,40 @@
-import { parseGguf, GgufTruncatedError, ggufToModelInfo, type GgufModelInfo } from "../gguf/index.js";
+import {
+  parseGgufStream,
+  ggufToModelInfo,
+  GgufError,
+  type ByteSource,
+  type GgufModelInfo,
+} from "../gguf/index.js";
 import { quantFromLabel } from "./ollama.js";
 import { toModelMeta } from "./to-model-meta.js";
-import type { CatalogEntry } from "./types.js";
+import {
+  BoundedFetchError,
+  fetchBoundedBytes,
+  fetchBoundedJson,
+  isLoopbackHost,
+} from "./safe-io.js";
+import type { CatalogEntry, CatalogIndexEntry } from "./types.js";
 import type { QuantBuild, QuantType } from "../types.js";
 
 const HF_ENDPOINT = "https://huggingface.co";
-const INITIAL_RANGE = 1 << 20; // 1 MiB
-const MAX_RANGE = 16 << 20; // 16 MiB — bound the remote header read (header + metadata + tensor info)
+const HF_TREE_MAX_BYTES = 16 << 20; // 16 MiB
+const HF_HEADER_MAX_BYTES = 16 << 20; // 16 MiB total download budget across Range chunks
+const HF_RANGE_CHUNK = 1 << 20; // 1 MiB sequential range window
+const HF_TIMEOUT_MS = 15_000;
+const SKIP_TOKENIZER = { skipPrefixes: ["tokenizer."] } as const;
+const EMPTY_BUF = Buffer.alloc(0);
+
+const REPO_SEGMENT_RE = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
+const REVISION_SEGMENT_RE = /^[A-Za-z0-9._~+@^-]{1,128}$/;
+const CONTENT_RANGE_RE = /^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i;
+
+function hasControlChars(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c <= 0x1f || c === 0x7f) return true;
+  }
+  return false;
+}
 
 export interface HfCatalogOptions {
   /** Endpoint override (default https://huggingface.co). */
@@ -23,6 +51,65 @@ interface HfTreeEntry {
   size?: number;
 }
 
+interface HfFetchPolicy {
+  base: string;
+  allowedHosts: string[];
+  allowHttpHosts: string[];
+}
+
+function validateHfRepo(repo: string): [string, string] | undefined {
+  if (!repo || hasControlChars(repo) || repo.includes("\\")) return undefined;
+  const parts = repo.split("/");
+  if (parts.length !== 2) return undefined;
+  const [owner, name] = parts;
+  if (!owner || !name) return undefined;
+  if (!REPO_SEGMENT_RE.test(owner) || !REPO_SEGMENT_RE.test(name)) return undefined;
+  if (owner.includes("..") || name.includes("..")) return undefined;
+  return [owner, name];
+}
+
+function validateHfRevision(revision: string): string[] | undefined {
+  if (!revision || hasControlChars(revision) || revision.includes("\\")) return undefined;
+  const parts = revision.split("/");
+  if (parts.length === 0) return undefined;
+  for (const seg of parts) {
+    if (!seg || seg === "." || seg === ".." || seg.includes("..") || !REVISION_SEGMENT_RE.test(seg)) {
+      return undefined;
+    }
+  }
+  return parts;
+}
+
+function validateHfFilePath(filePath: string): string[] | undefined {
+  if (!filePath || hasControlChars(filePath) || filePath.includes("\\")) return undefined;
+  const parts = filePath.split("/");
+  if (parts.length === 0) return undefined;
+  for (const seg of parts) {
+    if (!seg || seg === "." || seg === "..") return undefined;
+  }
+  return parts;
+}
+
+function resolveHfFetchPolicy(endpointRaw: string): HfFetchPolicy | undefined {
+  let parsed: URL;
+  try {
+    parsed = new URL(endpointRaw);
+  } catch {
+    return undefined;
+  }
+  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLoopbackHost(parsed.hostname))) {
+    return undefined;
+  }
+  const allowedSet = new Set<string>(["huggingface.co", "*.hf.co", parsed.hostname.toLowerCase()]);
+  const allowHttpHosts = parsed.protocol === "http:" ? [parsed.hostname.toLowerCase()] : [];
+  const base = `${parsed.origin}${parsed.pathname.replace(/\/+$/, "")}`;
+  return {
+    base,
+    allowedHosts: [...allowedSet],
+    allowHttpHosts,
+  };
+}
+
 /** Extract a bytefit QuantType from a GGUF filename, e.g. "…-Q4_K_M.gguf" or "….IQ4_XS.gguf". */
 export function quantFromFilename(name: string): QuantType | undefined {
   const tokens = name.replace(/\.gguf$/i, "").split(/[.\-_/]/);
@@ -35,33 +122,187 @@ export function quantFromFilename(name: string): QuantType | undefined {
   return undefined;
 }
 
-/** Read just the GGUF header of a remote file via HTTP Range, growing the window on demand. */
-async function readRemoteGgufHeader(url: string, fetchImpl: typeof fetch): Promise<GgufModelInfo> {
-  let chunk = INITIAL_RANGE;
-  for (;;) {
-    const res = await fetchImpl(url, { headers: { Range: `bytes=0-${chunk - 1}` }, redirect: "follow" });
-    if (res.status !== 206) {
-      // The server ignored the Range header and is returning the FULL representation (200). A GGUF
-      // weight file is multi-GB; buffering it via arrayBuffer() would OOM. Only proceed if Content-Length
-      // proves it's small enough to be safe; otherwise refuse rather than buffer the whole file.
-      if (!res.ok) throw new Error(`HF ${res.status} for ${url}`);
-      const len = Number(res.headers.get("content-length") ?? NaN);
-      if (!Number.isFinite(len) || len > MAX_RANGE) {
-        throw new Error(`HF ${url} ignored Range (status ${res.status}) — refusing to buffer a full file`);
+function parseContentRange(header: string): { start: number; end: number; total?: number } | undefined {
+  const m = CONTENT_RANGE_RE.exec(header.trim());
+  if (!m) return undefined;
+  const start = Number(m[1]);
+  const end = Number(m[2]);
+  const total = m[3] === "*" ? undefined : Number(m[3]);
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end < start) return undefined;
+  if (total !== undefined && (!Number.isSafeInteger(total) || end >= total)) return undefined;
+  return total !== undefined ? { start, end, total } : { start, end };
+}
+
+function createRemoteRangeByteSource(
+  url: string,
+  policy: HfFetchPolicy,
+  fetchImpl: typeof fetch,
+  maxBudget = HF_HEADER_MAX_BYTES,
+): ByteSource {
+  let bytesDownloaded = 0;
+  let totalSize: number | undefined;
+  let eof = false;
+
+  return {
+    seekable: false,
+    chunkSize: HF_RANGE_CHUNK,
+    get totalSize(): number | undefined {
+      return totalSize;
+    },
+    async readAt(offset: number, length: number): Promise<Buffer> {
+      if (eof || length <= 0 || (totalSize !== undefined && offset >= totalSize)) {
+        return EMPTY_BUF;
       }
-    }
-    const buf = Buffer.from(await res.arrayBuffer());
-    try {
-      return ggufToModelInfo(parseGguf(buf));
-    } catch (err) {
-      // Grow only if the server returned the full window we asked for (else we already have the whole file).
-      if (err instanceof GgufTruncatedError && buf.length >= chunk && chunk < MAX_RANGE) {
-        chunk = Math.min(chunk * 4, MAX_RANGE);
-        continue;
+      const remainingBudget = maxBudget - bytesDownloaded;
+      if (remainingBudget <= 0) {
+        throw new GgufError(`HF ${url} header exceeded ${maxBudget} byte download budget`);
       }
-      throw err;
-    }
+
+      let reqLen = Math.min(length, remainingBudget);
+      if (totalSize !== undefined) {
+        reqLen = Math.min(reqLen, totalSize - offset);
+      }
+      if (reqLen <= 0) return EMPTY_BUF;
+
+      const rangeEnd = offset + reqLen - 1;
+      const res = await fetchBoundedBytes(url, {
+        maxBytes: remainingBudget,
+        timeoutMs: HF_TIMEOUT_MS,
+        headers: { Range: `bytes=${offset}-${rangeEnd}` },
+        allowedHosts: policy.allowedHosts,
+        allowHttpHosts: policy.allowHttpHosts,
+        fetchImpl,
+      });
+
+      if (res.status === 416) {
+        eof = true;
+        return EMPTY_BUF;
+      }
+
+      if (res.status === 200) {
+        // Server returned the full file; fetchBoundedBytes already proved it fits within remainingBudget.
+        bytesDownloaded += res.bytes.length;
+        totalSize = res.bytes.length;
+        eof = true;
+        if (offset === 0) return res.bytes;
+        return offset < res.bytes.length ? res.bytes.subarray(offset) : EMPTY_BUF;
+      }
+
+      if (res.status !== 206) {
+        throw new BoundedFetchError(`HF HTTP ${res.status} for ${res.url}`, res.status);
+      }
+
+      const contentRange = res.headers.get("content-range");
+      if (contentRange !== null) {
+        const parsed = parseContentRange(contentRange);
+        if (!parsed || parsed.start !== offset) {
+          throw new BoundedFetchError(
+            `HF HTTP 206 Content-Range mismatch at offset ${offset}: '${contentRange}'`,
+            206,
+          );
+        }
+        if (parsed.total !== undefined) {
+          totalSize = parsed.total;
+        }
+      } else if (offset > 0) {
+        throw new BoundedFetchError(
+          `HF HTTP 206 missing Content-Range header at non-zero offset ${offset}`,
+          206,
+        );
+      }
+
+      bytesDownloaded += res.bytes.length;
+      if (res.bytes.length === 0 || (totalSize !== undefined && offset + res.bytes.length >= totalSize)) {
+        eof = true;
+      }
+      return res.bytes;
+    },
+  };
+}
+
+/** Read just the GGUF header of a remote file via sequential non-overlapping HTTP Ranges. */
+async function readRemoteGgufHeader(
+  url: string,
+  policy: HfFetchPolicy,
+  fetchImpl: typeof fetch,
+): Promise<GgufModelInfo> {
+  const source = createRemoteRangeByteSource(url, policy, fetchImpl, HF_HEADER_MAX_BYTES);
+  const header = await parseGgufStream(source, SKIP_TOKENIZER);
+  return ggufToModelInfo(header);
+}
+
+/**
+ * Lightweight Hugging Face index: validates repo/revision/endpoint and fetches ONLY the tree API
+ * (no HTTP Range GGUF header reads). Returns 0 or 1 index entry whose `resolve()` hydrates the
+ * single model entry on demand.
+ */
+export async function indexHuggingFaceRepo(
+  repo: string,
+  opts: HfCatalogOptions = {},
+): Promise<CatalogIndexEntry[]> {
+  const repoParts = validateHfRepo(repo);
+  if (!repoParts) return [];
+  const revisionParts = validateHfRevision(opts.revision ?? "main");
+  if (!revisionParts) return [];
+  const policy = resolveHfFetchPolicy(opts.endpoint ?? HF_ENDPOINT);
+  if (!policy) return [];
+
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const encodedRepo = `${encodeURIComponent(repoParts[0])}/${encodeURIComponent(repoParts[1])}`;
+  const encodedRevision = revisionParts.map(encodeURIComponent).join("/");
+  const treeUrl = `${policy.base}/api/models/${encodedRepo}/tree/${encodedRevision}`;
+
+  const rawTree = await fetchBoundedJson(treeUrl, {
+    maxBytes: HF_TREE_MAX_BYTES,
+    timeoutMs: HF_TIMEOUT_MS,
+    allowedHosts: policy.allowedHosts,
+    allowHttpHosts: policy.allowHttpHosts,
+    fetchImpl,
+  }).catch(() => undefined);
+
+  if (!Array.isArray(rawTree)) return [];
+
+  // Single-file GGUFs only; skip sharded (-00002-of-00003) parts whose sizes aren't aggregated here.
+  const candidates: Array<{ file: HfTreeEntry; pathSegments: string[]; quant: QuantType }> = [];
+  for (const item of rawTree as HfTreeEntry[]) {
+    if (!item || item.type !== "file" || typeof item.path !== "string") continue;
+    if (!/\.gguf$/i.test(item.path) || /-\d{5}-of-\d{5}\.gguf$/i.test(item.path)) continue;
+    const pathSegments = validateHfFilePath(item.path);
+    if (!pathSegments) continue;
+    const quant = quantFromFilename(item.path);
+    if (!quant) continue;
+    candidates.push({ file: item, pathSegments, quant });
   }
+  if (candidates.length === 0) return [];
+
+  candidates.sort((a, b) => (a.file.size ?? 0) - (b.file.size ?? 0));
+  const builds: QuantBuild[] = candidates.map((c) => ({
+    quant: c.quant,
+    ...(typeof c.file.size === "number" && c.file.size > 0 ? { sizeBytes: c.file.size } : {}),
+  }));
+
+  const resolveEntry = async (): Promise<CatalogEntry | undefined> => {
+    let info: GgufModelInfo | undefined;
+    for (const c of candidates) {
+      const encodedPath = c.pathSegments.map(encodeURIComponent).join("/");
+      const url = `${policy.base}/${encodedRepo}/resolve/${encodedRevision}/${encodedPath}`;
+      info = await readRemoteGgufHeader(url, policy, fetchImpl).catch(() => undefined);
+      if (info) break;
+    }
+    if (!info) return undefined;
+
+    const model = toModelMeta(info, repo, { quant: builds[0]!.quant });
+    if (!model) return undefined;
+    model.builds = builds; // expose every available quant, not just the one whose header we read
+    return {
+      id: repo,
+      source: "huggingface",
+      model,
+      note: "metadata from huggingface.co (weights not downloaded)",
+    };
+  };
+
+  return [{ id: repo, source: "huggingface", resolve: resolveEntry }];
 }
 
 /**
@@ -70,35 +311,9 @@ async function readRemoteGgufHeader(url: string, fetchImpl: typeof fetch): Promi
  * architecture. OPT-IN network — only reached when the user passes `--hf <repo>` (see SECURITY.md).
  */
 export async function catalogFromHuggingFace(repo: string, opts: HfCatalogOptions = {}): Promise<CatalogEntry[]> {
-  const endpoint = opts.endpoint ?? HF_ENDPOINT;
-  const revision = opts.revision ?? "main";
-  const fetchImpl = opts.fetchImpl ?? fetch;
-
-  const treeRes = await fetchImpl(`${endpoint}/api/models/${repo}/tree/${revision}`).catch(() => undefined);
-  if (!treeRes || !treeRes.ok) return [];
-  const tree = (await treeRes.json().catch(() => [])) as HfTreeEntry[];
-  if (!Array.isArray(tree)) return [];
-
-  // Single-file GGUFs only; skip sharded (-00002-of-00003) parts whose sizes aren't aggregated here.
-  const ggufs = tree
-    .filter((e) => e.type === "file" && /\.gguf$/i.test(e.path) && !/-\d{5}-of-\d{5}\.gguf$/i.test(e.path))
-    .sort((a, b) => (a.size ?? 0) - (b.size ?? 0));
-
-  const builds: QuantBuild[] = [];
-  let info: GgufModelInfo | undefined;
-  for (const f of ggufs) {
-    const quant = quantFromFilename(f.path);
-    if (!quant) continue;
-    builds.push({ quant, ...(f.size ? { sizeBytes: f.size } : {}) });
-    if (!info) {
-      const url = `${endpoint}/${repo}/resolve/${revision}/${f.path}`;
-      info = await readRemoteGgufHeader(url, fetchImpl).catch(() => undefined);
-    }
-  }
-  if (!info || builds.length === 0) return [];
-
-  const model = toModelMeta(info, repo, { quant: builds[0]!.quant });
-  if (!model) return [];
-  model.builds = builds; // expose every available quant, not just the one whose header we read
-  return [{ id: repo, source: "huggingface", model, note: "metadata from huggingface.co (weights not downloaded)" }];
+  const indexed = await indexHuggingFaceRepo(repo, opts);
+  const first = indexed[0];
+  if (!first) return [];
+  const entry = await first.resolve();
+  return entry ? [entry] : [];
 }
