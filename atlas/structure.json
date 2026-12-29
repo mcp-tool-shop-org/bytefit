@@ -21,7 +21,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "9821198e7189954c9171c22ea78c7f43e3c2f8dfd6a51a2206e03c9254b5bd3c",
+          "hash": "2a8d6368dbab54dd5479d9ebdcc1c73556b020d2c8545ab94c4b46e1bafb4d22",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -118,7 +118,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "24fcfb6a1f658e103421ff6bf979aa1282cae07d1f6c009da91da25aa2b40b3e",
+          "hash": "35174b597c078cf49dee859a2b0faecc58aeb1c052c7bedea5ae099ddfe42a2d",
           "path": "CHANGELOG.md"
         },
         {
@@ -150,7 +150,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "2b347736ee1648d8a047a37fd9ff3516c9c12dc204697b1b15aa637269a30d3b",
+          "hash": "323a6065cfb3581da972b83847608c7566b25323be5a92757dd6d58b4c396acc",
           "path": "README.md"
         },
         {
@@ -222,11 +222,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "76c6477f50e56dc2d0478653d100ee04650f923c0ed7a7ade221adca744ef803",
+          "hash": "ae9495c13b61dd5e9616d51f29ae9184ac32d9877db996f22e7d5e021460918a",
           "path": "package-lock.json"
         },
         {
-          "hash": "12635c81c7b774c68fa1743f159cb6831d823fe4456b3f504d7a2b48668fafab",
+          "hash": "63479a476289df3e8f748e1867d38c0227ddf21db2f544aa9b3a8a5f81cbc7ff",
           "path": "package.json"
         },
         {
@@ -544,40 +544,48 @@
         {
           "exports": [
             "catalogFromHuggingFace",
+            "indexHuggingFaceRepo",
             "quantFromFilename"
           ],
           "failurePaths": [
             {
-              "in": "readRemoteGgufHeader",
-              "kind": "throw",
-              "line": 47
-            },
-            {
-              "in": "readRemoteGgufHeader",
-              "kind": "throw",
-              "line": 50
-            },
-            {
-              "in": "readRemoteGgufHeader",
+              "in": "resolveHfFetchPolicy",
               "kind": "catch",
-              "line": 56
+              "line": 97
             },
             {
-              "in": "readRemoteGgufHeader",
+              "in": "readAt",
               "kind": "throw",
-              "line": 62
+              "line": 158
+            },
+            {
+              "in": "readAt",
+              "kind": "throw",
+              "line": 192
+            },
+            {
+              "in": "readAt",
+              "kind": "throw",
+              "line": 199
+            },
+            {
+              "in": "readAt",
+              "kind": "throw",
+              "line": 208
             }
           ],
-          "hash": "b143c81fcbfce411972565b339ad2ab442b35c2dcb15a1e6e4ffba30b9bd22ca",
+          "hash": "5e90343e73c2545acebd61dc5c138820b8a7f3e7bfc6f71015f47013d5b5afc0",
           "importOrder": [
             "src/gguf/index.ts",
             "src/catalog/ollama.ts",
             "src/catalog/to-model-meta.ts",
+            "src/catalog/safe-io.ts",
             "src/catalog/types.ts",
             "src/types.ts"
           ],
           "importsFiles": [
             "src/catalog/ollama.ts",
+            "src/catalog/safe-io.ts",
             "src/catalog/to-model-meta.ts",
             "src/catalog/types.ts",
             "src/gguf/index.ts",
@@ -586,7 +594,7 @@
           "path": "src/catalog/hf.ts"
         },
         {
-          "hash": "75b59a63e382bdaa7ac023ddbdacb5be04b273baffe72b2f78f5e600bf6b4b03",
+          "hash": "ccc1a59e62fe62476f481d89cea955e24c669308c3647a365fc45c4ff419120d",
           "importOrder": [
             "src/catalog/types.ts",
             "src/catalog/to-model-meta.ts",
@@ -607,15 +615,18 @@
         {
           "exports": [
             "catalogFromDir",
-            "catalogFromGgufFile"
+            "catalogFromGgufFile",
+            "indexLocalDir"
           ],
-          "hash": "2897f8b84d9798d068f61e492b318b5709a424d252dec70468053bb99e3425a4",
+          "hash": "7a9f59dea1f2381818d675e42460494beadd1cec8b40f08769f7fc85f4865c04",
           "importOrder": [
             "src/gguf/index.ts",
             "src/catalog/to-model-meta.ts",
+            "src/catalog/safe-io.ts",
             "src/catalog/types.ts"
           ],
           "importsFiles": [
+            "src/catalog/safe-io.ts",
             "src/catalog/to-model-meta.ts",
             "src/catalog/types.ts",
             "src/gguf/index.ts"
@@ -626,25 +637,43 @@
           "exports": [
             "blobPathFromManifest",
             "catalogFromOllama",
+            "indexOllamaModels",
             "ollamaManifestPath",
             "quantFromLabel"
           ],
           "failurePaths": [
             {
+              "in": "blobPathFromManifest",
+              "kind": "catch",
+              "line": 77
+            },
+            {
               "in": "ollamaFetch",
               "kind": "catch",
-              "line": 75
+              "line": 96
+            },
+            {
+              "in": "ollamaFetch",
+              "kind": "catch",
+              "line": 115
+            },
+            {
+              "in": "resolveOllamaModel",
+              "kind": "catch",
+              "line": 138
             }
           ],
-          "hash": "b8aab851ad607249dbef63d189a096d4d4112a97288d5847bbc9f75f54c78585",
+          "hash": "b14bedd5b6f8a150cfff24c7008c204f91d84ca2e63a06e6267964906c5c1ad4",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
             "src/gguf/index.ts",
             "src/catalog/to-model-meta.ts",
+            "src/catalog/safe-io.ts",
             "src/catalog/types.ts"
           ],
           "importsFiles": [
+            "src/catalog/safe-io.ts",
             "src/catalog/to-model-meta.ts",
             "src/catalog/types.ts",
             "src/constants.ts",
@@ -652,6 +681,150 @@
             "src/types.ts"
           ],
           "path": "src/catalog/ollama.ts"
+        },
+        {
+          "exports": [
+            "fetchBoundedBytes",
+            "fetchBoundedJson",
+            "isImmediateNetworkRefusal",
+            "isLoopbackHost",
+            "mapWithConcurrency",
+            "resolveContainedPath"
+          ],
+          "failurePaths": [
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 55
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 58
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 62
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 65
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 68
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 71
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 74
+            },
+            {
+              "in": "resolveContainedPath",
+              "kind": "throw",
+              "line": 90
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "catch",
+              "line": 143
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "throw",
+              "line": 144
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "throw",
+              "line": 148
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "throw",
+              "line": 151
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "throw",
+              "line": 154
+            },
+            {
+              "in": "validateTargetUrl",
+              "kind": "throw",
+              "line": 157
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 197
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 201
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 205
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 234
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 248
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 252
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "catch",
+              "line": 257
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 258
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 277
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 305
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 318
+            },
+            {
+              "in": "fetchBoundedJson",
+              "kind": "throw",
+              "line": 354
+            }
+          ],
+          "hash": "257da746a5fefbc008b0706c16ee4251dd8fd5a00af51da4bfb6a67c4d1c8b0a",
+          "path": "src/catalog/safe-io.ts"
         },
         {
           "exports": [
@@ -669,16 +842,26 @@
           "path": "src/catalog/to-model-meta.ts"
         },
         {
-          "hash": "ad10a3ddfebea5233fd21e93bdafb299b9c06f73861d7cc19af3a0c32437a30a",
+          "hash": "58ea755abba27c68756c170833cacff8fb7f6934b1e43dd27e761b36f351f21d",
           "importsFiles": [
             "src/types.ts"
           ],
           "path": "src/catalog/types.ts"
         },
         {
-          "entry": "main",
+          "entry": "runCli",
           "entryRule": 1,
-          "hash": "3872934a848795a8a316025fdd9e29fac65477b57c161213a154c84eaa2ccf64",
+          "exports": [
+            "runCli"
+          ],
+          "failurePaths": [
+            {
+              "in": "isMainModule",
+              "kind": "catch",
+              "line": 264
+            }
+          ],
+          "hash": "6ff071b049a2b921a222b5ca1627c8bb8fe4926a2bf84317d6b41ac6c2271f5e",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -687,25 +870,19 @@
             {
               "calls": [
                 {
-                  "line": 67,
+                  "line": 101,
                   "name": "catalogFromOllama",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "target": null
                 },
                 {
-                  "line": 68,
+                  "line": 102,
                   "name": "catalogFromDir",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "target": null
                 },
                 {
-                  "line": 69,
+                  "line": 103,
                   "name": "catalogFromHuggingFace",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "target": null
                 }
               ],
               "exported": false,
@@ -716,51 +893,52 @@
             {
               "calls": [
                 {
-                  "branch": "cmd === \"probe\"",
-                  "line": 120,
-                  "name": "probe",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "line": 110,
+                  "name": "indexOllamaModels",
+                  "target": null
                 },
                 {
-                  "branch": "cmd === \"recommend\"",
-                  "line": 130,
-                  "name": "probe",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "line": 111,
+                  "name": "indexLocalDir",
+                  "target": null
                 },
                 {
+                  "line": 112,
+                  "name": "indexHuggingFaceRepo",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "indexCatalog"
+            },
+            {
+              "calls": [
+                {
                   "branch": "cmd === \"recommend\"",
-                  "line": 67,
+                  "line": 101,
                   "name": "catalogFromOllama",
-                  "target": {
-                    "file": "src/index.ts"
-                  },
+                  "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 68,
+                  "line": 102,
                   "name": "catalogFromDir",
-                  "target": {
-                    "file": "src/index.ts"
-                  },
+                  "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 69,
+                  "line": 103,
                   "name": "catalogFromHuggingFace",
-                  "target": {
-                    "file": "src/index.ts"
-                  },
+                  "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 132,
+                  "line": 179,
                   "name": "recommend",
                   "target": {
                     "file": "src/index.ts"
@@ -768,15 +946,28 @@
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 161,
-                  "name": "probe",
-                  "target": {
-                    "file": "src/index.ts"
-                  }
+                  "line": 110,
+                  "name": "indexOllamaModels",
+                  "target": null,
+                  "via": "indexCatalog"
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 179,
+                  "line": 111,
+                  "name": "indexLocalDir",
+                  "target": null,
+                  "via": "indexCatalog"
+                },
+                {
+                  "branch": "cmd === \"plan\"",
+                  "line": 112,
+                  "name": "indexHuggingFaceRepo",
+                  "target": null,
+                  "via": "indexCatalog"
+                },
+                {
+                  "branch": "cmd === \"plan\"",
+                  "line": 238,
                   "name": "plan",
                   "target": {
                     "file": "src/index.ts"
@@ -784,17 +975,17 @@
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 180,
+                  "line": 239,
                   "name": "emit",
                   "target": {
                     "file": "src/index.ts"
                   }
                 }
               ],
-              "exported": false,
+              "exported": true,
               "invokedAtTopLevel": true,
               "isDefaultExport": false,
-              "name": "main"
+              "name": "runCli"
             }
           ]
         },
@@ -850,7 +1041,7 @@
             "kvBytesTotal",
             "usableBytes"
           ],
-          "hash": "c199e55cc24e66c59f9b12aeabca451d3ad7a6ffa03921f66de156c861ea24a9",
+          "hash": "6ba5f88a394b68e21d71537102cac742c9fa8df3cc77b6037de58792ea92290f",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -864,7 +1055,7 @@
           "path": "src/footprint.ts"
         },
         {
-          "hash": "89b42d03c19d53fbb33bf6a08d8c8b3bae4dbbe45073001583f088a0f940d8d9",
+          "hash": "97fc5c1d162dbaab30f6276971041efbdc1ec360e79847836b28b3fa2a0244e9",
           "importOrder": [
             "src/gguf/types.ts",
             "src/gguf/parse.ts",
@@ -913,51 +1104,127 @@
         },
         {
           "exports": [
-            "parseGguf"
+            "parseGguf",
+            "parseGgufStream"
           ],
           "failurePaths": [
             {
+              "in": "validateMagic",
+              "kind": "throw",
+              "line": 55
+            },
+            {
+              "in": "validateVersion",
+              "kind": "throw",
+              "line": 61
+            },
+            {
+              "in": "validateArrayDepth",
+              "kind": "throw",
+              "line": 69
+            },
+            {
+              "in": "validateArrayCount",
+              "kind": "throw",
+              "line": 75
+            },
+            {
+              "in": "validateTensorDim",
+              "kind": "throw",
+              "line": 84
+            },
+            {
               "in": "ensure",
               "kind": "throw",
-              "line": 17
+              "line": 107
             },
             {
               "in": "bounded",
               "kind": "throw",
-              "line": 33
+              "line": 122
             },
             {
-              "in": "readValue",
+              "in": "readValueSync",
               "kind": "throw",
-              "line": 63
+              "line": 182
             },
             {
-              "in": "readValue",
+              "in": "skipValueSync",
               "kind": "throw",
-              "line": 85
+              "line": 216
             },
             {
-              "in": "readValue",
+              "in": "skipValueSync",
               "kind": "throw",
-              "line": 92
+              "line": 218
             },
             {
-              "in": "parseGguf",
+              "in": "checkKnownEof",
               "kind": "throw",
-              "line": 105
+              "line": 274
             },
             {
-              "in": "parseGguf",
+              "in": "ensure",
               "kind": "throw",
-              "line": 109
+              "line": 280
             },
             {
-              "in": "parseGguf",
+              "in": "ensure",
               "kind": "throw",
-              "line": 129
+              "line": 299
+            },
+            {
+              "in": "boundedCount",
+              "kind": "throw",
+              "line": 313
+            },
+            {
+              "in": "boundedCount",
+              "kind": "throw",
+              "line": 316
+            },
+            {
+              "in": "boundedStringLen",
+              "kind": "throw",
+              "line": 324
+            },
+            {
+              "in": "boundedStringLen",
+              "kind": "throw",
+              "line": 327
+            },
+            {
+              "in": "skip",
+              "kind": "throw",
+              "line": 335
+            },
+            {
+              "in": "skip",
+              "kind": "throw",
+              "line": 340
+            },
+            {
+              "in": "skip",
+              "kind": "throw",
+              "line": 367
+            },
+            {
+              "in": "readValueStream",
+              "kind": "throw",
+              "line": 476
+            },
+            {
+              "in": "skipValueStream",
+              "kind": "throw",
+              "line": 508
+            },
+            {
+              "in": "skipValueStream",
+              "kind": "throw",
+              "line": 510
             }
           ],
-          "hash": "109d127a1d330a19de0564aba4bb2ee5837ec93e74f19247dfb1289fe6e0c6f4",
+          "hash": "a384dda89e81be20d056f8a37e6c427c255070be576343f66274386b3354c391",
           "importsFiles": [
             "src/gguf/types.ts"
           ],
@@ -965,21 +1232,17 @@
         },
         {
           "exports": [
+            "createFileByteSource",
             "readGgufMetadata"
           ],
           "failurePaths": [
             {
-              "in": "readGgufMetadata",
-              "kind": "catch",
-              "line": 22
-            },
-            {
-              "in": "readGgufMetadata",
+              "in": "readAt",
               "kind": "throw",
-              "line": 27
+              "line": 20
             }
           ],
-          "hash": "f5530ae6ccc3d13595a30b17ed5a45e71234abbc2b5a59b48a9ad498c6413f8b",
+          "hash": "cdd4f687c600a1343c565288837a286e65e20eeb081981fc8863d2090167b258",
           "importsFiles": [
             "src/gguf/parse.ts",
             "src/gguf/types.ts"
@@ -1189,7 +1452,7 @@
           "path": "src/roofline.ts"
         },
         {
-          "hash": "ba105ab95c02adf659012aea2a27244aef02c889361cd2e4d706b453e0edde89",
+          "hash": "29bbce6559f96ad8160ad4388a7a1611f60ee3eb88d26940c9af97adf4940236",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1198,7 +1461,12 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "87bd84607a8892377a0cc85f46769262f169598991dc086e28a9b10c8f8227c5",
+          "hash": "f2082f4fb6b1b73ea764474a8d535ed4c53b696e437ae0fbf1e22de9c910f8a4",
+          "importsFiles": [
+            "src/cli.ts",
+            "src/index.ts",
+            "src/tests/gguf-fixture.ts"
+          ],
           "path": "src/tests/cli.test.ts",
           "spawns": [
             "src/cli.ts"
@@ -1237,11 +1505,11 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "dd7332a5f2cc14d13285c073f18dc59dfacbb19f4a18b6bc9c54e6d8c3e7bba6",
+          "hash": "50ec63f88f637c6febd0f28bb499654664ae670ee1369bb159daf6a733507e27",
           "importNames": [
             {
               "form": "import",
-              "line": 3,
+              "line": 4,
               "names": [
                 {
                   "name": "default"
@@ -1268,14 +1536,14 @@
           "exports": [
             "buildGguf"
           ],
-          "hash": "64ed3d3604a04dbc268ff8a408f55c51a2fc525cb27defe50fb58998a624dc1d",
+          "hash": "32b9befd8cb9a01ab03f446bfbf9fbe803f0e76c5124d53760202a6eb300bd30",
           "importsFiles": [
             "src/gguf/index.ts"
           ],
           "path": "src/tests/gguf-fixture.ts"
         },
         {
-          "hash": "81918ce35e075659780e3b467e2f70a656fe3310323b136f81cf5f351832c976",
+          "hash": "3edf34b3ef6568af638000c23444d092c20fc74823f3d0fd2e23861e28d9448c",
           "importOrder": [
             "src/gguf/parse.ts",
             "src/gguf/index.ts"
@@ -1288,7 +1556,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "40f1b9655fb6e142675deada629a88cb5c4b432ad41c23d5e48f1c30097cd7cd",
+          "hash": "f9898ada4b76b608de27c6d2444f061298a6b65db8416efe5f3d84ae9651b47b",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1322,7 +1590,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "e8b76bff1aff79bfd9444044f192ef4cbe746606332ac5f99a44b60770ecf8f5",
+          "hash": "08ace0ac15fbf812bf64f0f09260b3c4a68e32e8fd8c31036622ef663aa9e3dc",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1382,6 +1650,21 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "bc6fd67bf8bccba5a34a18f65b8d58e4b61a741129ae2050576eb33dfb843e3f",
+          "importOrder": [
+            "src/index.ts",
+            "src/catalog/index.ts",
+            "src/catalog/safe-io.ts"
+          ],
+          "importsFiles": [
+            "src/catalog/index.ts",
+            "src/catalog/safe-io.ts",
+            "src/index.ts"
+          ],
+          "path": "src/tests/safe-io.test.ts",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "e6884578525ed5e50a7a2a5490f9b7dba7f5bb32a58dc8254466f0c1254f38b3",
           "path": "src/types.ts"
         }
@@ -1394,7 +1677,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 3,
+          "reads": 2,
           "where": [
             "caller"
           ],
@@ -1417,13 +1700,13 @@
           "writes": 1
         }
       ],
-      "outsideReads": 5,
+      "outsideReads": 4,
       "outsideWrites": 1,
       "role": "code",
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 18,
+      "testedBy": 19,
       "unresolvedSites": 0
     }
   ],
@@ -1545,7 +1828,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 48
+          "files": 50
         }
       ],
       "readers": [],
@@ -1660,9 +1943,15 @@
           "matched": true,
           "path": "src/tests/roofline.test.ts",
           "runKind": "executes"
+        },
+        {
+          "job": "build-test",
+          "matched": true,
+          "path": "src/tests/safe-io.test.ts",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 18,
+      "runsCount": 19,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1678,7 +1967,7 @@
       "tests": [
         {
           "coverage": true,
-          "files": 17,
+          "files": 18,
           "job": "build-test",
           "junit": true,
           "runner": "node --test",
@@ -2154,7 +2443,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 48
+          "files": 50
         }
       ],
       "readers": [],
@@ -2297,9 +2586,15 @@
           "matched": true,
           "path": "src/tests/roofline.test.ts",
           "runKind": "executes"
+        },
+        {
+          "job": "verify",
+          "matched": true,
+          "path": "src/tests/safe-io.test.ts",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 18,
+      "runsCount": 19,
       "secrets": [],
       "sends": {
         "assets": [
@@ -2318,7 +2613,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 17,
+          "files": 18,
           "job": "verify",
           "runner": "node --test",
           "step": "Typecheck + lint + build + test",
@@ -2431,7 +2726,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 28
+          "files": 29
         }
       ],
       "readers": [],
@@ -2473,7 +2768,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 29
+          "files": 30
         }
       ],
       "readers": [],
@@ -2504,8 +2799,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
-    "tracked": 96
+    "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
+    "tracked": 98
   },
   "landings": [
     {
@@ -2587,7 +2882,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "site",
@@ -2732,11 +3027,11 @@
       "name": "@mcptoolshop/bytefit",
       "purl": "pkg:npm/%40mcptoolshop/bytefit",
       "repository": "https://github.com/mcp-tool-shop-org/bytefit",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 19,
+  "testFiles": 20,
   "unassigned": []
 }

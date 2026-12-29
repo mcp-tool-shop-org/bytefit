@@ -7,7 +7,9 @@ export type GgufKV =
   | { key: string; type: GgufValueType.UINT64; value: number }
   | { key: string; type: GgufValueType.FLOAT32; value: number }
   | { key: string; type: GgufValueType.BOOL; value: boolean }
-  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.STRING; value: string[] };
+  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.STRING; value: string[] }
+  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.FLOAT32; value: number[] }
+  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.UINT32; value: number[] };
 
 export interface GgufTensorSpec {
   name: string;
@@ -47,8 +49,19 @@ function encodeValue(kv: GgufKV): Buffer {
       return f32(kv.value);
     case GgufValueType.BOOL:
       return Buffer.from([kv.value ? 1 : 0]);
-    case GgufValueType.ARRAY:
-      return Buffer.concat([u32(kv.subtype), u64(kv.value.length), ...kv.value.map(gstr)]);
+    case GgufValueType.ARRAY: {
+      if (kv.subtype === GgufValueType.STRING) {
+        return Buffer.concat([u32(kv.subtype), u64(kv.value.length), ...kv.value.map(gstr)]);
+      }
+      if (kv.subtype === GgufValueType.FLOAT32) {
+        const body = Buffer.allocUnsafe(kv.value.length * 4);
+        for (let i = 0; i < kv.value.length; i++) body.writeFloatLE(kv.value[i]!, i * 4);
+        return Buffer.concat([u32(kv.subtype), u64(kv.value.length), body]);
+      }
+      const body = Buffer.allocUnsafe(kv.value.length * 4);
+      for (let i = 0; i < kv.value.length; i++) body.writeUInt32LE(kv.value[i]! >>> 0, i * 4);
+      return Buffer.concat([u32(kv.subtype), u64(kv.value.length), body]);
+    }
   }
 }
 

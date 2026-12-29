@@ -18,9 +18,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 2,
       "assigned": 0,
-      "changed": 16,
+      "changed": 22,
       "moved": 0,
       "parts": 3,
       "removed": 0,
@@ -29,41 +29,29 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "ci's push trigger now also names `eslint.config.mjs`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also runs src/tests/fuzz.test.ts.",
+        "sentence": "ci now also runs src/tests/safe-io.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "src/tests/fuzz.test.ts"
+          "src/tests/safe-io.test.ts"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs src/tests/fuzz.test.ts.",
+        "sentence": "Release now also runs src/tests/safe-io.test.ts.",
         "subjects": [
           ".github/workflows/release.yml",
-          "src/tests/fuzz.test.ts"
+          "src/tests/safe-io.test.ts"
         ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 1 more change to a door.",
-        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "5 files added and 16 changed content, across 3 parts.",
+        "sentence": "2 files added and 22 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a5d1913f395134b7001c1aeff59d119d012bc61e",
-      "generatedAt": "2026-12-05T19:22:18.446Z"
+      "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
+      "generatedAt": "2026-12-08T16:10:29.411Z"
     },
     "unchanged": false
   },
@@ -72,9 +60,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "8b0e22241da42b72289da0a94c18abeb3092ba6c",
+  "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (50 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
+  "derived": "6 parts, mostly TypeScript (52 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
   "doors": [
     {
       "builds": [
@@ -92,7 +80,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 48
+          "files": 50
         }
       ],
       "runs": [
@@ -112,10 +100,11 @@
         "src/tests/probe.test.ts",
         "src/tests/quant-risk.test.ts",
         "src/tests/quant.test.ts",
-        "src/tests/roofline.test.ts"
+        "src/tests/roofline.test.ts",
+        "src/tests/safe-io.test.ts"
       ],
-      "runsCount": 17,
-      "runsMore": 14,
+      "runsCount": 18,
+      "runsMore": 15,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -173,7 +162,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 48
+          "files": 50
         }
       ],
       "runs": [
@@ -193,10 +182,11 @@
         "src/tests/probe.test.ts",
         "src/tests/quant-risk.test.ts",
         "src/tests/quant.test.ts",
-        "src/tests/roofline.test.ts"
+        "src/tests/roofline.test.ts",
+        "src/tests/safe-io.test.ts"
       ],
-      "runsCount": 17,
-      "runsMore": 14,
+      "runsCount": 18,
+      "runsMore": 15,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
         "publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false)"
@@ -244,7 +234,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 28
+          "files": 29
         }
       ],
       "runs": [
@@ -270,7 +260,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 29
+          "files": 30
         }
       ],
       "runs": [
@@ -289,9 +279,9 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T16:10:29.411Z",
+  "generatedAt": "2026-12-29T20:39:05.983Z",
   "limits": [
-    "3 reads go to a path their caller passes, not to this repository.",
+    "2 reads go to a path their caller passes, not to this repository.",
     "1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
     "1 read goes to the home directory (.ollama/) or a path its caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
@@ -318,9 +308,9 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 19,
+  "testFiles": 20,
   "testedBy": {
-    "src": 18
+    "src": 19
   },
   "testedCodeParts": 1,
   "unnamedWrites": 0,
