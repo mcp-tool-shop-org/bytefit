@@ -68,6 +68,16 @@ test("dependabot.yml groups /site security updates while keeping open-pull-reque
   );
 });
 
+test("site/src/pages/index.astro closes mobile details menu on Escape and hash links", () => {
+  const indexAstro = readUtf8("site/src/pages/index.astro");
+  assert.ok(
+    indexAstro.includes("header details") &&
+      indexAstro.includes("Escape") &&
+      indexAstro.includes('a[href^="#"]'),
+    "site/src/pages/index.astro must dismiss mobile <details> menu on Escape and hash-link clicks",
+  );
+});
+
 test("built site HTML (when present) satisfies landing and handbook a11y contracts", () => {
   if (!existsSync(siteDistIndex)) {
     return;
