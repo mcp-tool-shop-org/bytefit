@@ -17,3 +17,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 0
+    groups:
+      site-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
