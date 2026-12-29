@@ -79,8 +79,14 @@ export function blobPathFromManifest(modelsDir: string, manifest: OllamaManifest
   }
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
 function baseUrl(opts: OllamaCatalogOptions): string {
-  const h = (opts.host ?? process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST).replace(/\/+$/, "");
+  const h = stripTrailingSlashes(opts.host ?? process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST);
   return /^https?:\/\//.test(h) ? h : `http://${h}`;
 }
 
