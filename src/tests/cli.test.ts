@@ -463,16 +463,19 @@ test("real CLI subprocess: plan hydrates only matched model and exits 1 on refus
     assert.deepEqual(showCalls, []);
     assert.match(ambig.stderr, /model 'beta' is ambiguous — matches: beta:7b, beta:14b/);
 
-    // Matched Ollama model -> exit 0, hydrates ONLY alpha:7b.
+    // Matched Ollama model -> hydrates ONLY alpha:7b, and exit code matches verdict
+    // (0 on GPU hosts that fit KV cache, 1 on CPU-only runners where KV_EXCEEDS_VRAM refuses).
     showCalls.length = 0;
     const okOllama = await runAsync(["plan", "alpha:7b", "--dir", tmp, "--json"], env);
-    assert.equal(okOllama.status, 0, okOllama.stderr);
+    const parsedOllama = JSON.parse(okOllama.stdout) as { loadout: { verdict: string } };
+    assert.equal(okOllama.status, parsedOllama.loadout.verdict === "refused" ? 1 : 0, okOllama.stderr);
     assert.deepEqual(showCalls, ["alpha:7b"]);
 
-    // Matched local model -> exit 0, ZERO /api/show calls.
+    // Matched local model -> ZERO /api/show calls, and exit code matches verdict.
     showCalls.length = 0;
     const okLocal = await runAsync(["plan", "local-a.gguf", "--dir", tmp, "--json"], env);
-    assert.equal(okLocal.status, 0, okLocal.stderr);
+    const parsedLocal = JSON.parse(okLocal.stdout) as { loadout: { verdict: string } };
+    assert.equal(okLocal.status, parsedLocal.loadout.verdict === "refused" ? 1 : 0, okLocal.stderr);
     assert.deepEqual(showCalls, []);
 
     // Refused local GGUF fixture -> exit 1 in BOTH text and --json modes!
