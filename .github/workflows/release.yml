@@ -277,7 +277,7 @@ jobs:
             echo "::error::Expected exactly 1 tarball in dist-tarballs/, found ${#TARBALLS[@]}"
             exit 1
           fi
-          TARBALL="${TARBALLS[0]}"
+          TARBALL="./${TARBALLS[0]}"
           if npm view "@mcptoolshop/bytefit@${PKG_VERSION}" version >/dev/null 2>&1; then
             echo "::notice::@mcptoolshop/bytefit@${PKG_VERSION} is already published on npm; skipping publish."
           else
