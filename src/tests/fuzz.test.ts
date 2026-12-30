@@ -44,7 +44,6 @@ import {
   type Hardware,
   type KVCacheType,
   type ModelMeta,
-  type QuantBuild,
   type QuantType,
 } from "../index.js";
 
@@ -242,14 +241,14 @@ test("fuzz: quant lookups and selection resist prototype keys and NaN budgets/si
   fc.assert(
     fc.property(
       fc.array(
-        fc.record({
-          quant: arbQuant,
-          sizeBytes: fc.oneof(
-            fc.constant(undefined),
-            fc.double({ min: -1e12, max: 1e13, noDefaultInfinity: false, noNaN: false }),
-          ),
-          dynamic: fc.boolean(),
-        }),
+        fc.record(
+          {
+            quant: arbQuant,
+            sizeBytes: fc.double({ min: -1e12, max: 1e13, noDefaultInfinity: false, noNaN: false }),
+            dynamic: fc.boolean(),
+          },
+          { requiredKeys: ["quant", "dynamic"] },
+        ),
         { minLength: 0, maxLength: 8 },
       ),
       fc.double({ min: -1e12, max: 1e13, noDefaultInfinity: false, noNaN: false }),
@@ -260,7 +259,7 @@ test("fuzz: quant lookups and selection resist prototype keys and NaN budgets/si
           totalParams: 7e9,
           isMoE: false,
           arch: { layers: 32, kvHeads: 8, headDim: 128 },
-          builds: builds as QuantBuild[],
+          builds,
         };
         const chosen = selectQuant(model, budget, { requireFloor });
         if (chosen !== undefined) {
@@ -279,46 +278,56 @@ test("fuzz: quant lookups and selection resist prototype keys and NaN budgets/si
 });
 
 test("fuzz: planner, roofline, footprint, and placement invariants hold without NaN", () => {
-  const arbHardware: fc.Arbitrary<Hardware> = fc.record({
-    gpu: fc.record({ name: fc.string(), vendor: fc.constantFrom("nvidia", "amd", "apple", "unknown") }),
-    vramBytes: fc.double({ min: 0, max: 256e9, noDefaultInfinity: false, noNaN: false }),
-    vramFreeBytes: fc.double({ min: -1e9, max: 256e9, noDefaultInfinity: false, noNaN: false }),
-    vramBandwidthBytesPerSec: fc.double({ min: -1e9, max: 5e12, noDefaultInfinity: false, noNaN: false }),
-    ramBytes: fc.double({ min: 0, max: 1e12, noDefaultInfinity: false, noNaN: false }),
-    ramFreeBytes: fc.double({ min: -1e9, max: 1e12, noDefaultInfinity: false, noNaN: false }),
-    ramBandwidthBytesPerSec: fc.double({ min: -1e9, max: 1e12, noDefaultInfinity: false, noNaN: false }),
-    nvmeReadBytesPerSec: fc.oneof(
-      fc.constant(undefined),
-      fc.double({ min: -1e9, max: 2e10, noDefaultInfinity: false, noNaN: false }),
-    ),
-    notes: fc.constant([]),
-  });
+  const arbHardware: fc.Arbitrary<Hardware> = fc.record(
+    {
+      vramBytes: fc.double({ min: 0, max: 256e9, noDefaultInfinity: false, noNaN: false }),
+      vramFreeBytes: fc.double({ min: -1e9, max: 256e9, noDefaultInfinity: false, noNaN: false }),
+      vramBandwidthBytesPerSec: fc.double({ min: -1e9, max: 5e12, noDefaultInfinity: false, noNaN: false }),
+      ramBytes: fc.double({ min: 0, max: 1e12, noDefaultInfinity: false, noNaN: false }),
+      ramFreeBytes: fc.double({ min: -1e9, max: 1e12, noDefaultInfinity: false, noNaN: false }),
+      ramBandwidthBytesPerSec: fc.double({ min: -1e9, max: 1e12, noDefaultInfinity: false, noNaN: false }),
+      nvmeReadBytesPerSec: fc.double({ min: -1e9, max: 2e10, noDefaultInfinity: false, noNaN: false }),
+    },
+    {
+      requiredKeys: [
+        "vramBytes",
+        "vramFreeBytes",
+        "vramBandwidthBytesPerSec",
+        "ramBytes",
+        "ramFreeBytes",
+        "ramBandwidthBytesPerSec",
+      ],
+    },
+  );
 
-  const arbModel: fc.Arbitrary<ModelMeta> = fc.record({
-    id: fc.string({ minLength: 1, maxLength: 24 }),
-    totalParams: fc.double({ min: 1e6, max: 1e12, noDefaultInfinity: true, noNaN: true }),
-    activatedParams: fc.oneof(
-      fc.constant(undefined),
-      fc.double({ min: 1e6, max: 1e12, noDefaultInfinity: true, noNaN: true }),
-    ),
-    isMoE: fc.boolean(),
-    expertCount: fc.oneof(fc.constant(undefined), fc.integer({ min: 0, max: 256 })),
-    activeExperts: fc.oneof(fc.constant(undefined), fc.integer({ min: 1, max: 16 })),
-    arch: fc.record({
-      layers: fc.integer({ min: 1, max: 160 }),
-      kvHeads: fc.integer({ min: 1, max: 64 }),
-      headDim: fc.integer({ min: 32, max: 256 }),
-      slidingWindow: fc.oneof(fc.constant(undefined), fc.integer({ min: 128, max: 8192 })),
-      slidingWindowGlobalLayers: fc.oneof(fc.constant(undefined), fc.integer({ min: 0, max: 160 })),
-    }),
-    builds: fc.array(
-      fc.record({
-        quant: arbQuant,
-        dynamic: fc.boolean(),
-      }),
-      { minLength: 1, maxLength: 6 },
-    ),
-  });
+  const arbModel: fc.Arbitrary<ModelMeta> = fc.record(
+    {
+      id: fc.string({ minLength: 1, maxLength: 24 }),
+      totalParams: fc.double({ min: 1e6, max: 1e12, noDefaultInfinity: true, noNaN: true }),
+      activatedParams: fc.double({ min: 1e6, max: 1e12, noDefaultInfinity: true, noNaN: true }),
+      isMoE: fc.boolean(),
+      expertCount: fc.integer({ min: 0, max: 256 }),
+      activeExperts: fc.integer({ min: 1, max: 16 }),
+      arch: fc.record(
+        {
+          layers: fc.integer({ min: 1, max: 160 }),
+          kvHeads: fc.integer({ min: 1, max: 64 }),
+          headDim: fc.integer({ min: 32, max: 256 }),
+          slidingWindow: fc.integer({ min: 128, max: 8192 }),
+          slidingWindowGlobalLayers: fc.integer({ min: 0, max: 160 }),
+        },
+        { requiredKeys: ["layers", "kvHeads", "headDim"] },
+      ),
+      builds: fc.array(
+        fc.record({
+          quant: arbQuant,
+          dynamic: fc.boolean(),
+        }),
+        { minLength: 1, maxLength: 6 },
+      ),
+    },
+    { requiredKeys: ["id", "totalParams", "isMoE", "arch", "builds"] },
+  );
 
   fc.assert(
     fc.property(
@@ -326,7 +335,7 @@ test("fuzz: planner, roofline, footprint, and placement invariants hold without 
       arbModel,
       arbKvType,
       fc.double({ min: -100, max: 262144, noDefaultInfinity: false, noNaN: false }),
-      fc.constantFrom("chat", "reasoning", "bulk") as fc.Arbitrary<"chat" | "reasoning" | "bulk">,
+      fc.constantFrom<"chat" | "reasoning" | "bulk">("chat", "reasoning", "bulk"),
       fc.boolean(),
       (hardware, model, kvCacheType, contextLength, useCase, experimentalDisk) => {
         const lo = plan({
@@ -474,8 +483,8 @@ test("fuzz: catalogFromHuggingFace rejects malformed tree/header payloads safely
     fc.asyncProperty(
       fc.oneof(fc.constant(null), fc.array(fc.record({ type: fc.string(), path: fc.string(), size: fc.integer() }))),
       async (treeBody) => {
-        const fakeFetch: typeof fetch = async () =>
-          new Response(JSON.stringify(treeBody), { status: 200, headers: { "content-type": "application/json" } });
+        const fakeFetch: typeof fetch = () =>
+          Promise.resolve(new Response(JSON.stringify(treeBody), { status: 200, headers: { "content-type": "application/json" } }));
         const entries = await catalogFromHuggingFace("org/repo", { fetchImpl: fakeFetch });
         assert.ok(Array.isArray(entries));
       },

@@ -8,8 +8,23 @@ export type GgufKV =
   | { key: string; type: GgufValueType.FLOAT32; value: number }
   | { key: string; type: GgufValueType.BOOL; value: boolean }
   | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.STRING; value: string[] }
-  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.FLOAT32; value: number[] }
-  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.UINT32; value: number[] };
+  | { key: string; type: GgufValueType.ARRAY; subtype: GgufValueType.BOOL; value: boolean[] }
+  | {
+      key: string;
+      type: GgufValueType.ARRAY;
+      subtype:
+        | GgufValueType.UINT8
+        | GgufValueType.INT8
+        | GgufValueType.UINT16
+        | GgufValueType.INT16
+        | GgufValueType.UINT32
+        | GgufValueType.INT32
+        | GgufValueType.FLOAT32
+        | GgufValueType.UINT64
+        | GgufValueType.INT64
+        | GgufValueType.FLOAT64;
+      value: number[];
+    };
 
 export interface GgufTensorSpec {
   name: string;
@@ -53,14 +68,64 @@ function encodeValue(kv: GgufKV): Buffer {
       if (kv.subtype === GgufValueType.STRING) {
         return Buffer.concat([u32(kv.subtype), u64(kv.value.length), ...kv.value.map(gstr)]);
       }
-      if (kv.subtype === GgufValueType.FLOAT32) {
-        const body = Buffer.allocUnsafe(kv.value.length * 4);
-        for (let i = 0; i < kv.value.length; i++) body.writeFloatLE(kv.value[i]!, i * 4);
+      if (kv.subtype === GgufValueType.BOOL) {
+        const body = Buffer.allocUnsafe(kv.value.length);
+        for (let i = 0; i < kv.value.length; i++) body.writeUInt8(kv.value[i] ? 1 : 0, i);
         return Buffer.concat([u32(kv.subtype), u64(kv.value.length), body]);
       }
-      const body = Buffer.allocUnsafe(kv.value.length * 4);
-      for (let i = 0; i < kv.value.length; i++) body.writeUInt32LE(kv.value[i]! >>> 0, i * 4);
-      return Buffer.concat([u32(kv.subtype), u64(kv.value.length), body]);
+      const nums = kv.value;
+      switch (kv.subtype) {
+        case GgufValueType.UINT8: {
+          const body = Buffer.allocUnsafe(nums.length);
+          for (let i = 0; i < nums.length; i++) body.writeUInt8(nums[i] ?? 0, i);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.INT8: {
+          const body = Buffer.allocUnsafe(nums.length);
+          for (let i = 0; i < nums.length; i++) body.writeInt8(nums[i] ?? 0, i);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.UINT16: {
+          const body = Buffer.allocUnsafe(nums.length * 2);
+          for (let i = 0; i < nums.length; i++) body.writeUInt16LE(nums[i] ?? 0, i * 2);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.INT16: {
+          const body = Buffer.allocUnsafe(nums.length * 2);
+          for (let i = 0; i < nums.length; i++) body.writeInt16LE(nums[i] ?? 0, i * 2);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.UINT32: {
+          const body = Buffer.allocUnsafe(nums.length * 4);
+          for (let i = 0; i < nums.length; i++) body.writeUInt32LE((nums[i] ?? 0) >>> 0, i * 4);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.INT32: {
+          const body = Buffer.allocUnsafe(nums.length * 4);
+          for (let i = 0; i < nums.length; i++) body.writeInt32LE(nums[i] ?? 0, i * 4);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.FLOAT32: {
+          const body = Buffer.allocUnsafe(nums.length * 4);
+          for (let i = 0; i < nums.length; i++) body.writeFloatLE(nums[i] ?? 0, i * 4);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.UINT64: {
+          const body = Buffer.allocUnsafe(nums.length * 8);
+          for (let i = 0; i < nums.length; i++) body.writeBigUInt64LE(BigInt(nums[i] ?? 0), i * 8);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.INT64: {
+          const body = Buffer.allocUnsafe(nums.length * 8);
+          for (let i = 0; i < nums.length; i++) body.writeBigInt64LE(BigInt(nums[i] ?? 0), i * 8);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+        case GgufValueType.FLOAT64: {
+          const body = Buffer.allocUnsafe(nums.length * 8);
+          for (let i = 0; i < nums.length; i++) body.writeDoubleLE(nums[i] ?? 0, i * 8);
+          return Buffer.concat([u32(kv.subtype), u64(nums.length), body]);
+        }
+      }
     }
   }
 }

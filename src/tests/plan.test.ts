@@ -92,7 +92,7 @@ test("research #9: a sub-4-bit bigger model never outranks a safe higher-bit sma
   const small = recs.find((r) => r.loadout.modelId === "qwen2.5-14b");
   assert.ok(big && small, "both models should be runnable on this box");
   // confirm the scenario actually exercises the inversion: the big model is forced sub-4-bit
-  assert.ok(big!.loadout.quant && bytesPerParam(big!.loadout.quant) < 0.5, `expected sub-4-bit big, got ${big!.loadout.quant}`);
+  assert.ok(big.loadout.quant && bytesPerParam(big.loadout.quant) < 0.5, `expected sub-4-bit big, got ${big.loadout.quant}`);
   // and the safe higher-bit smaller model must rank ahead of the crushed bigger one
-  assert.ok(small!.capabilityScore > big!.capabilityScore, "safe 14B must outrank the sub-4-bit 30B");
+  assert.ok(small.capabilityScore > big.capabilityScore, "safe 14B must outrank the sub-4-bit 30B");
 });

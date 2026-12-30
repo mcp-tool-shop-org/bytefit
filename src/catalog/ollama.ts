@@ -7,6 +7,7 @@ import {
   readGgufMetadata,
   ggufToModelInfo,
   ggufModelInfoFromMetadata,
+  MAX_ARRAY_DEPTH,
   type GgufModelInfo,
   type GgufValue,
 } from "../gguf/index.js";
@@ -31,18 +32,111 @@ const SKIP_TOKENIZER = { skipPrefixes: ["tokenizer."] } as const;
 export interface OllamaCatalogOptions {
   host?: string;
   modelsDir?: string;
+  /** Request timeout in milliseconds (default 8000). */
+  timeoutMs?: number;
   /** Injectable fetch (for tests). */
   fetchImpl?: typeof fetch;
 }
 
+interface OllamaManifestLayer {
+  mediaType?: string;
+  digest?: string;
+}
+
 interface OllamaManifest {
-  layers?: Array<{ mediaType?: string; digest?: string }>;
+  layers?: OllamaManifestLayer[];
 }
+
+interface TagsModelItem {
+  name: string;
+  size?: number;
+  details?: { quantization_level?: string };
+}
+
 interface TagsResponse {
-  models?: Array<{ name: string; size?: number; details?: { quantization_level?: string } }>;
+  models?: TagsModelItem[];
 }
+
 interface ShowResponse {
   model_info?: Record<string, GgufValue>;
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function isGgufValue(v: unknown, depth = 0): v is GgufValue {
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "string") {
+    return true;
+  }
+  if (Array.isArray(v) && depth < MAX_ARRAY_DEPTH) {
+    return v.every((el) => isGgufValue(el, depth + 1));
+  }
+  return false;
+}
+
+function parseOllamaManifest(raw: unknown): OllamaManifest | undefined {
+  if (!isPlainObject(raw)) return undefined;
+  const rawLayers = raw["layers"];
+  if (rawLayers === undefined) return {};
+  if (!Array.isArray(rawLayers)) return undefined;
+
+  const layers: OllamaManifestLayer[] = [];
+  for (const item of rawLayers) {
+    if (!isPlainObject(item)) continue;
+    const mediaType = item["mediaType"];
+    const digest = item["digest"];
+    const layer: OllamaManifestLayer = {
+      ...(typeof mediaType === "string" ? { mediaType } : {}),
+      ...(typeof digest === "string" ? { digest } : {}),
+    };
+    layers.push(layer);
+  }
+  return { layers };
+}
+
+function parseTagsResponse(raw: unknown): TagsResponse | undefined {
+  if (!isPlainObject(raw)) return undefined;
+  const rawModels = raw["models"];
+  if (!Array.isArray(rawModels)) return undefined;
+
+  const models: TagsModelItem[] = [];
+  for (const item of rawModels) {
+    if (!isPlainObject(item)) continue;
+    const name = item["name"];
+    if (typeof name !== "string" || name.length === 0) continue;
+    const rawSize = item["size"];
+    const size = typeof rawSize === "number" && Number.isFinite(rawSize) && rawSize >= 0 ? rawSize : undefined;
+    const rawDetails = item["details"];
+    let details: { quantization_level?: string } | undefined;
+    if (isPlainObject(rawDetails)) {
+      const ql = rawDetails["quantization_level"];
+      if (typeof ql === "string") {
+        details = { quantization_level: ql };
+      }
+    }
+    models.push({
+      name,
+      ...(size !== undefined ? { size } : {}),
+      ...(details !== undefined ? { details } : {}),
+    });
+  }
+  return { models };
+}
+
+function parseShowResponse(raw: unknown): ShowResponse | undefined {
+  if (!isPlainObject(raw)) return undefined;
+  const rawInfo = raw["model_info"];
+  if (rawInfo === undefined) return {};
+  if (!isPlainObject(rawInfo)) return undefined;
+
+  const modelInfo: Record<string, GgufValue> = {};
+  for (const [k, v] of Object.entries(rawInfo)) {
+    if (isGgufValue(v)) {
+      modelInfo[k] = v;
+    }
+  }
+  return { model_info: modelInfo };
 }
 
 /** Map an Ollama `quantization_level` label (e.g. "Q4_K_M") to our QuantType, if modeled. */
@@ -70,7 +164,16 @@ export function ollamaManifestPath(modelsDir: string, name: string): string {
 
 /** Resolve the GGUF blob path from a parsed Ollama manifest (the model-layer digest). */
 export function blobPathFromManifest(modelsDir: string, manifest: OllamaManifest): string | undefined {
-  const digest = manifest.layers?.find((l) => l.mediaType === MODEL_LAYER)?.digest;
+  if (!isPlainObject(manifest)) return undefined;
+  const rawLayers = manifest["layers"];
+  if (!Array.isArray(rawLayers)) return undefined;
+  let digest: string | undefined;
+  for (const layer of rawLayers) {
+    if (isPlainObject(layer) && layer["mediaType"] === MODEL_LAYER && typeof layer["digest"] === "string") {
+      digest = layer["digest"];
+      break;
+    }
+  }
   if (!digest || !OLLAMA_DIGEST_RE.test(digest)) return undefined;
   try {
     return joinContained(modelsDir, "blobs", digest.replace(":", "-"));
@@ -86,7 +189,7 @@ function stripTrailingSlashes(value: string): string {
 }
 
 function baseUrl(opts: OllamaCatalogOptions): string {
-  const h = stripTrailingSlashes(opts.host ?? process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST);
+  const h = stripTrailingSlashes(opts.host ?? process.env["OLLAMA_HOST"] ?? DEFAULT_OLLAMA_HOST);
   return /^https?:\/\//.test(h) ? h : `http://${h}`;
 }
 
@@ -94,8 +197,8 @@ async function ollamaFetch(
   url: string,
   body?: unknown,
   retries = 0,
-  fetchImpl?: typeof fetch,
-): Promise<unknown | undefined> {
+  opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {},
+): Promise<unknown> {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -109,14 +212,14 @@ async function ollamaFetch(
     try {
       return await fetchBoundedJson(url, {
         maxBytes: OLLAMA_MAX_JSON_BYTES,
-        timeoutMs: OLLAMA_FETCH_TIMEOUT_MS,
+        timeoutMs: opts.timeoutMs ?? OLLAMA_FETCH_TIMEOUT_MS,
         allowedHosts,
         allowHttpHosts,
         method: body !== undefined ? "POST" : "GET",
         ...(body !== undefined
           ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }
           : {}),
-        ...(fetchImpl ? { fetchImpl } : {}),
+        ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
       });
     } catch (err) {
       if (err instanceof BoundedFetchError) return undefined;
@@ -131,32 +234,32 @@ async function ollamaFetch(
 async function resolveOllamaModel(
   base: string,
   modelsDir: string,
-  m: NonNullable<TagsResponse["models"]>[number],
-  fetchImpl?: typeof fetch,
+  m: TagsModelItem,
+  fetchOpts: { fetchImpl?: typeof fetch; timeoutMs?: number },
 ): Promise<CatalogEntry | undefined> {
   const quant = quantFromLabel(m.details?.quantization_level);
   let info: GgufModelInfo | undefined;
   let note: string | undefined;
 
-  let manifestPath: string | undefined;
+  let blob: string | undefined;
   try {
-    manifestPath = ollamaManifestPath(modelsDir, m.name);
+    const manifestPath = ollamaManifestPath(modelsDir, m.name);
+    const rawText = await readFile(manifestPath, "utf8");
+    const manifest = parseOllamaManifest(JSON.parse(rawText) as unknown);
+    if (manifest) {
+      blob = blobPathFromManifest(modelsDir, manifest);
+    }
   } catch {
-    manifestPath = undefined;
+    blob = undefined;
   }
 
-  const manifest = manifestPath
-    ? await readFile(manifestPath, "utf8")
-        .then((s) => JSON.parse(s) as OllamaManifest)
-        .catch(() => undefined)
-    : undefined;
-  const blob = manifest ? blobPathFromManifest(modelsDir, manifest) : undefined;
   if (blob) {
     info = await readGgufMetadata(blob, SKIP_TOKENIZER).then(ggufToModelInfo).catch(() => undefined);
   }
 
   if (!info) {
-    const show = (await ollamaFetch(`${base}/api/show`, { model: m.name }, 0, fetchImpl)) as ShowResponse | undefined;
+    const rawShow = await ollamaFetch(`${base}/api/show`, { model: m.name }, 0, fetchOpts);
+    const show = parseShowResponse(rawShow);
     if (show?.model_info) {
       info = ggufModelInfoFromMetadata(new Map(Object.entries(show.model_info)));
       note = "metadata from /api/show (no tensor info — MoE active-param count unavailable)";
@@ -184,17 +287,20 @@ async function resolveOllamaModel(
  */
 export async function indexOllamaModels(opts: OllamaCatalogOptions = {}): Promise<CatalogIndexEntry[]> {
   const base = baseUrl(opts);
-  const modelsDir = opts.modelsDir ?? process.env.OLLAMA_MODELS ?? join(homedir(), ".ollama", "models");
-  const tags = (await ollamaFetch(`${base}/api/tags`, undefined, 1, opts.fetchImpl)) as TagsResponse | undefined;
-  if (!tags?.models || !Array.isArray(tags.models)) return [];
+  const modelsDir = opts.modelsDir ?? process.env["OLLAMA_MODELS"] ?? join(homedir(), ".ollama", "models");
+  const fetchOpts = {
+    ...(opts.fetchImpl !== undefined ? { fetchImpl: opts.fetchImpl } : {}),
+    ...(opts.timeoutMs !== undefined ? { timeoutMs: opts.timeoutMs } : {}),
+  };
+  const rawTags = await ollamaFetch(`${base}/api/tags`, undefined, 1, fetchOpts);
+  const tags = parseTagsResponse(rawTags);
+  if (!tags?.models) return [];
 
-  return tags.models
-    .filter((m): m is NonNullable<TagsResponse["models"]>[number] => typeof m?.name === "string" && m.name.length > 0)
-    .map((m) => ({
-      id: m.name,
-      source: "ollama" as const,
-      resolve: () => resolveOllamaModel(base, modelsDir, m, opts.fetchImpl),
-    }));
+  return tags.models.map((m) => ({
+    id: m.name,
+    source: "ollama" as const,
+    resolve: () => resolveOllamaModel(base, modelsDir, m, fetchOpts),
+  }));
 }
 
 /**

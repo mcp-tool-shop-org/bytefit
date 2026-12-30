@@ -2,6 +2,7 @@ name: ci
 
 on:
   push:
+    branches: [main]
     paths:
       - "package.json"
       - "package-lock.json"
@@ -10,9 +11,7 @@ on:
       - "src/**"
       - ".github/workflows/**"
       - "atlas/**"
-      - "site/package.json"
-      - "site/package-lock.json"
-      - "site/astro.config.mjs"
+      - "site/**"
       # Codecov reads its status and comment settings from this file.
       - "codecov.yml"
   # No paths filter on pull requests, deliberately: this workflow emits the
@@ -23,21 +22,66 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      site: ${{ steps.detect.outputs.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect site changes
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if git rev-parse --verify HEAD^1 >/dev/null 2>&1; then
+              CHANGED="$(git diff --name-only HEAD^1 HEAD -- site/ .github/workflows/ci.yml)"
+            else
+              echo "site=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              echo "site=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            CHANGED="$(git diff --name-only "$BEFORE_SHA" "$HEAD_SHA" -- site/ .github/workflows/ci.yml)"
+          fi
+          if [ -n "$CHANGED" ]; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        node: ["20", "22"]
+        node: ["20", "22", "26"]
     env:
       # 'true' on the one leg whose coverage and test results go to Codecov,
       # on a pull request or a push to the default branch.
@@ -57,8 +101,6 @@ jobs:
       - run: npm ci
       - name: Dependency audit (root)
         run: npm audit --audit-level=moderate
-      - name: Dependency audit (site)
-        run: npm audit --audit-level=moderate --prefix site
       - id: tests
         run: npm run verify
         # On the coverage leg every Node process the tests start leaves raw V8
@@ -69,11 +111,10 @@ jobs:
           NODE_OPTIONS: ${{ env.COVERAGE_LEG == 'true' && '--test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml' || '' }}
           NODE_V8_COVERAGE: ${{ env.COVERAGE_LEG == 'true' && format('{0}/v8-coverage', runner.temp) || '' }}
       # One lcov report from the raw coverage every Node process of the
-      # tests left. The exact version keeps npx from fetching whichever c8
-      # is newest on the day.
+      # tests left. Uses the lockfile-pinned devDependency c8 with --no-install.
       - name: Coverage report for Codecov
         if: ${{ env.COVERAGE_LEG == 'true' }}
-        run: npx --yes c8@12.0.0 report --temp-directory "$RUNNER_TEMP/v8-coverage" --reporter=lcov --reporter=text-summary --report-dir coverage/c8
+        run: npx --no-install c8 report --temp-directory "$RUNNER_TEMP/v8-coverage" --reporter=lcov --reporter=text-summary --report-dir coverage/c8
       # The codecov job below uploads what these two steps save; this job
       # never holds an OIDC token. Coverage is saved when the tests passed,
       # and test results whenever they ran, failures included, because a
@@ -156,3 +197,32 @@ jobs:
           report_type: test_results
           disable_search: true
           files: ./junit.xml
+
+  site-check:
+    needs: changes
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.site == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+      - name: Dependency audit (site)
+        working-directory: site
+        run: npm audit --audit-level=moderate
+      - name: Typecheck site
+        working-directory: site
+        run: npm run check
+      - name: Build site
+        working-directory: site
+        run: npm run build

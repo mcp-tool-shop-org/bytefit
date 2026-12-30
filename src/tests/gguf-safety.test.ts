@@ -24,9 +24,9 @@ function bufferSource(buf: Buffer, seekable = true): ByteSource {
     totalSize: buf.length,
     seekable,
     chunkSize: 4096,
-    async readAt(offset: number, length: number): Promise<Buffer> {
-      if (offset >= buf.length) return Buffer.alloc(0);
-      return buf.subarray(offset, Math.min(buf.length, offset + length));
+    readAt(offset: number, length: number): Promise<Buffer> {
+      if (offset >= buf.length) return Promise.resolve(Buffer.alloc(0));
+      return Promise.resolve(buf.subarray(offset, Math.min(buf.length, offset + length)));
     },
   };
 }

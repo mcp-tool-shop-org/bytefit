@@ -125,7 +125,8 @@ export function parseSizeLabel(label: string | undefined): number | undefined {
   if (!Number.isFinite(n)) return undefined;
   const mult: Record<string, number> = { K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
   const suffix = (m[2] ?? "B").toUpperCase();
-  const res = n * (Object.hasOwn(mult, suffix) ? mult[suffix]! : 1e9);
+  const factor = Object.hasOwn(mult, suffix) ? mult[suffix] : undefined;
+  const res = n * (factor ?? 1e9);
   return Number.isFinite(res) ? res : undefined;
 }
 
@@ -165,24 +166,27 @@ export function ggufModelInfoFromMetadata(md: Map<string, GgufValue>, tensors: G
     counts.totalParams > 0 ? counts.totalParams : asPositiveNumber(md.get("general.parameter_count")) ?? parseSizeLabel(sizeLabel);
   const activatedParams = counts.totalParams > 0 ? counts.activatedParams : undefined;
 
+  const contextLength = asPositiveNumber(g("context_length"));
+  const activeExperts = asPositiveNumber(g("expert_used_count"));
+
   return {
-    architecture: arch,
-    layers,
-    headCount,
-    kvHeads,
+    ...(arch !== undefined ? { architecture: arch } : {}),
+    ...(layers !== undefined ? { layers } : {}),
+    ...(headCount !== undefined ? { headCount } : {}),
+    ...(kvHeads !== undefined ? { kvHeads } : {}),
     kvHeadsAssumed,
-    headDim,
+    ...(headDim !== undefined ? { headDim } : {}),
     headDimAssumed,
-    embeddingLength,
-    contextLength: asPositiveNumber(g("context_length")),
+    ...(embeddingLength !== undefined ? { embeddingLength } : {}),
+    ...(contextLength !== undefined ? { contextLength } : {}),
     ...resolveSlidingWindow(asPositiveNumber(g("attention.sliding_window")), g("attention.sliding_window_pattern"), layers),
     isMoE: expertCount > 0,
     expertCount,
-    activeExperts: asPositiveNumber(g("expert_used_count")),
-    quant,
-    totalParams,
-    activatedParams,
-    sizeLabel,
+    ...(activeExperts !== undefined ? { activeExperts } : {}),
+    ...(quant !== undefined ? { quant } : {}),
+    ...(totalParams !== undefined ? { totalParams } : {}),
+    ...(activatedParams !== undefined ? { activatedParams } : {}),
+    ...(sizeLabel !== undefined ? { sizeLabel } : {}),
   };
 }
 

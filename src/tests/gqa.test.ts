@@ -109,7 +109,7 @@ test("sliding-window KV: only the global layers cache full context (Gemma-class 
   assert.ok(mm);
   const perElemPerLayer = 2 * 16 * 128 * 2; // K+V * kvHeads * headDim * f16 bytes
   const naive = perElemPerLayer * 62 * 32768;
-  const split = kvBytesTotal(mm!, "f16", 32768);
+  const split = kvBytesTotal(mm, "f16", 32768);
   assert.equal(split, perElemPerLayer * (10 * 32768 + 52 * 1024), "global*ctx + local*window");
   assert.ok(split < naive / 4, `split KV (${split}) must be < 1/4 of naive (${naive}) at 32k`);
 });

@@ -185,6 +185,12 @@ export function isImmediateNetworkRefusal(err: unknown, depth = 0): boolean {
   return false;
 }
 
+function abortError(signal: AbortSignal): Error {
+  const reason: unknown = signal.reason;
+  if (reason instanceof Error) return reason;
+  return new DOMException(typeof reason === "string" ? reason : "The operation was aborted", "AbortError");
+}
+
 /**
  * Fetch a bounded byte response with:
  * - Total deadline timer cleared in `finally` AFTER body streaming completes (zero leaked timers)
@@ -231,7 +237,7 @@ export async function fetchBoundedBytes(url: string, opts: BoundedFetchOptions):
     let res: Response;
     for (let hop = 0; ; hop++) {
       if (ctrl.signal.aborted) {
-        throw ctrl.signal.reason ?? new DOMException("The operation was aborted", "AbortError");
+        throw abortError(ctrl.signal);
       }
       res = await fetchImpl(currentUrl.toString(), {
         method,
@@ -302,7 +308,7 @@ export async function fetchBoundedBytes(url: string, opts: BoundedFetchOptions):
     try {
       for (;;) {
         if (ctrl.signal.aborted) {
-          throw ctrl.signal.reason ?? new DOMException("The operation was aborted", "AbortError");
+          throw abortError(ctrl.signal);
         }
         const { done, value } = await reader.read();
         if (done) break;
@@ -327,8 +333,8 @@ export async function fetchBoundedBytes(url: string, opts: BoundedFetchOptions):
     let bytes: Buffer;
     if (total === 0) {
       bytes = EMPTY_BUF;
-    } else if (chunks.length === 1) {
-      const c = chunks[0]!;
+    } else if (chunks.length === 1 && chunks[0] !== undefined) {
+      const c = chunks[0];
       bytes = Buffer.from(c.buffer, c.byteOffset, c.byteLength);
     } else {
       bytes = Buffer.concat(chunks, total);
@@ -373,7 +379,7 @@ export async function mapWithConcurrency<T, R>(
   async function worker(): Promise<void> {
     while (nextIndex < items.length) {
       const idx = nextIndex++;
-      results[idx] = await fn(items[idx]!, idx);
+      results[idx] = await fn(items[idx] as T, idx);
     }
   }
 

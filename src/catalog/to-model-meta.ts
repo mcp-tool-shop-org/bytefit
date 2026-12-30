@@ -18,10 +18,10 @@ export function toModelMeta(
   return {
     id,
     totalParams,
-    activatedParams: info.activatedParams,
+    ...(info.activatedParams !== undefined ? { activatedParams: info.activatedParams } : {}),
     isMoE: info.isMoE,
     expertCount: info.expertCount,
-    activeExperts: info.activeExperts,
+    ...(info.activeExperts !== undefined ? { activeExperts: info.activeExperts } : {}),
     arch: {
       layers: info.layers,
       kvHeads: info.kvHeads,
