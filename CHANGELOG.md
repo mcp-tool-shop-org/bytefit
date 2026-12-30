@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres to
 [SemVer](https://semver.org/).
 
+## [1.0.3] - 2026-12-29
+
+### Fixed
+- **WS08 Round-2 hardening & site accessibility (`#26`):** Hardened CLI/catalog safety and test coverage (`143/143` tests, `95.38%`), upgraded `@mcptoolshop/site-theme` to `2.4.3`, and applied WCAG 2.2 AA contrast overrides across the handbook site.
+
 ## [1.0.2] - 2026-12-29
 
 ### Security
