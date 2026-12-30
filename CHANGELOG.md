@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres to
 [SemVer](https://semver.org/).
 
+## [1.0.4] - 2026-12-29
+
+### Fixed
+- **Release workflow local tarball path (`.github/workflows/release.yml`):** Prefixed `TARBALL` with `./` so `npm publish` treats `dist-tarballs/*.tgz` as a local archive instead of a GitHub repo shorthand (`[2d80ac0e]`).
+
 ## [1.0.3] - 2026-12-29
 
 ### Fixed
