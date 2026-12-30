@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const siteDistIndex = join(root, "site", "dist", "index.html");
 const siteDistHandbookIndex = join(root, "site", "dist", "handbook", "index.html");
+const siteDistCliRef = join(root, "site", "dist", "handbook", "cli-reference", "index.html");
 
 function readUtf8(relPath: string): string {
   return readFileSync(join(root, relPath), "utf8");
@@ -33,34 +34,67 @@ test("starlight-custom.css scopes dark/light cyan tokens without unlayered :root
   }
 });
 
-test("site/astro.config.mjs sets empty alt on logo so brand name is announced once", () => {
+test("site/astro.config.mjs sets empty alt on logo and wires Starlight Search/MarkdownContent WCAG overrides", () => {
   const config = readUtf8("site/astro.config.mjs");
   assert.ok(
     config.includes("alt: ''"),
     "site/astro.config.mjs must set logo alt to empty string '' alongside Starlight sr-only title",
   );
-});
-
-test("site/package.json pins @mcptoolshop/site-theme to ^2.4.1", () => {
-  const pkg = JSON.parse(readUtf8("site/package.json")) as {
-    dependencies?: Record<string, string>;
-  };
-  assert.equal(
-    pkg.dependencies?.["@mcptoolshop/site-theme"],
-    "^2.4.1",
-    "site/package.json must depend on @mcptoolshop/site-theme ^2.4.1",
+  assert.ok(
+    config.includes("Search: './src/components/Search.astro'") &&
+      config.includes("MarkdownContent: './src/components/MarkdownContent.astro'"),
+    "site/astro.config.mjs must wire Starlight Search and MarkdownContent WCAG 2.2 AA overrides",
   );
 });
 
-test("dependabot.yml groups /site security updates while keeping open-pull-requests-limit: 0", () => {
+test("site/package.json pins @mcptoolshop/site-theme >= ^2.4.2 and configures astro check", () => {
+  const pkg = JSON.parse(readUtf8("site/package.json")) as {
+    scripts?: Record<string, string>;
+    dependencies?: Record<string, string>;
+    devDependencies?: Record<string, string>;
+  };
+  assert.equal(
+    pkg.dependencies?.["@mcptoolshop/site-theme"],
+    "^2.4.2",
+    "site/package.json must depend on @mcptoolshop/site-theme ^2.4.2",
+  );
+  assert.equal(
+    pkg.scripts?.["check"],
+    "astro check",
+    "site/package.json must expose a check script running astro check",
+  );
+  assert.ok(
+    typeof pkg.devDependencies?.["@astrojs/check"] === "string",
+    "site/package.json must include @astrojs/check in devDependencies",
+  );
+  assert.ok(
+    typeof pkg.devDependencies?.["typescript"] === "string",
+    "site/package.json must include typescript in devDependencies",
+  );
+});
+
+test("dependabot.yml enables monthly grouped updates across all ecosystems without disabling PRs", () => {
   const dependabot = readUtf8(".github/dependabot.yml");
+  assert.ok(
+    !dependabot.includes("open-pull-requests-limit: 0"),
+    ".github/dependabot.yml must not disable updates with open-pull-requests-limit: 0",
+  );
+  assert.ok(
+    dependabot.includes('interval: "monthly"'),
+    ".github/dependabot.yml must schedule monthly updates",
+  );
+
   const siteBlockStart = dependabot.indexOf('directory: "/site"');
-  assert.ok(siteBlockStart !== -1, ".github/dependabot.yml must configure directory: \"/site\"");
+  assert.ok(siteBlockStart !== -1, '.github/dependabot.yml must configure directory: "/site"');
 
   const siteBlock = dependabot.slice(siteBlockStart);
   assert.ok(
-    siteBlock.includes("open-pull-requests-limit: 0"),
-    "/site dependabot entry must preserve open-pull-requests-limit: 0",
+    siteBlock.includes("open-pull-requests-limit: 3"),
+    "/site dependabot entry must set open-pull-requests-limit: 3",
+  );
+  assert.ok(
+    siteBlock.includes("applies-to: version-updates"),
+    "/site dependabot entry must group version updates",
   );
   assert.ok(
     siteBlock.includes("applies-to: security-updates"),
@@ -90,11 +124,11 @@ test("built site HTML (when present) satisfies landing and handbook a11y contrac
   );
   assert.ok(
     landingHtml.includes('aria-hidden="true"'),
-    "site/dist/index.html header monogram badge must carry aria-hidden=\"true\"",
+    'site/dist/index.html header monogram badge must carry aria-hidden="true"',
   );
   assert.ok(
     landingHtml.includes('tabindex="0"'),
-    "site/dist/index.html scrollable code blocks must carry tabindex=\"0\"",
+    'site/dist/index.html scrollable code blocks must carry tabindex="0"',
   );
 
   if (existsSync(siteDistHandbookIndex)) {
@@ -112,6 +146,14 @@ test("built site HTML (when present) satisfies landing and handbook a11y contrac
     assert.ok(
       handbookHtml.includes("sr-only") && handbookHtml.includes("bytefit"),
       "built handbook header must keep Starlight sr-only bytefit title",
+    );
+  }
+
+  if (existsSync(siteDistCliRef)) {
+    const cliRefHtml = readFileSync(siteDistCliRef, "utf8");
+    assert.ok(
+      cliRefHtml.includes('class="st-table-wrap" tabindex="0" role="group"'),
+      "built handbook tables must be wrapped in keyboard-focusable .st-table-wrap containers",
     );
   }
 });

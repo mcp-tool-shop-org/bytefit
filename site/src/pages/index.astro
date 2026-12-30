@@ -16,7 +16,7 @@ import { config } from '../site-config';
   logoBadge={config.logoBadge}
   brandName={config.brandName}
   repoUrl={config.repoUrl}
-  npmUrl={config.npmUrl}
+  {...(config.packageUrl !== undefined ? { packageUrl: config.packageUrl } : {})}
   footerText={config.footerText}
   nav={config.sections.map(s => ({ href: `#${s.id}`, label: s.title }))}
 >
@@ -32,7 +32,7 @@ import { config } from '../site-config';
   ))}
 
   <script>
-    // Supplement @mcptoolshop/site-theme@2.4.1 mobile <details> menu with Escape and hash-link dismissal (WCAG 2.2 SC 2.4.11)
+    // Supplement @mcptoolshop/site-theme@2.4.3 mobile <details> menu with Escape and hash-link dismissal (WCAG 2.2 SC 2.4.11)
     const menu = document.querySelector<HTMLDetailsElement>('header details');
     if (menu) {
       const summary = menu.querySelector<HTMLElement>('summary');

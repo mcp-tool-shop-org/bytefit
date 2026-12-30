@@ -1,12 +1,12 @@
 import { promisify } from "node:util";
 import { execFile as execFileCb } from "node:child_process";
-import { totalmem, freemem, platform } from "node:os";
-import { tmpdir } from "node:os";
-import { readFile, open, rm } from "node:fs/promises";
+import { totalmem, freemem, platform, tmpdir } from "node:os";
+import { constants as fsConstants } from "node:fs";
+import { readFile, readdir, mkdtemp, open, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Hardware } from "../types.js";
 import { MiB, NVME_RANDOM_ACCESS_DISCOUNT, NVME_EFFECTIVE_RANDOM_CEILING_BYTES_PER_SEC } from "../constants.js";
-import type { GpuInfo, RamInfo, ProbeResult, ProbeOptions, Confidence } from "./types.js";
+import type { GpuInfo, RamInfo, ProbeResult, ProbeOptions, ProbeEnv, ProbeFileHandle, Confidence } from "./types.js";
 import { nvidiaBandwidth, appleBandwidth } from "./gpu-tables.js";
 import {
   parseNvidiaSmiCsv,
@@ -17,25 +17,47 @@ import {
   ramBandwidthBytesPerSec,
 } from "./parsers.js";
 
-const execFile = promisify(execFileCb);
+const execFileAsync = promisify(execFileCb);
 
-// Probe reports HONEST free VRAM (raw nvidia-smi / sysfs). The usable-memory backoff — a fixed
-// headroom floor plus a fraction-of-total cap — lives in one place, `usableBytes` (footprint.ts),
-// so the planner can't double-count it (was: a 0.90 here + a 1.5 GiB subtraction downstream).
+const DRM_CARD_RE = /^card(\d+)$/;
 
 /** Run a system binary with fixed args (no shell). Returns stdout, or undefined if it fails/absent. */
-async function run(cmd: string, args: string[]): Promise<string | undefined> {
+async function defaultExecFile(cmd: string, args: string[]): Promise<string | undefined> {
   try {
-    const { stdout } = await execFile(cmd, args, { timeout: 8000, windowsHide: true });
+    const { stdout } = await execFileAsync(cmd, args, { timeout: 8000, windowsHide: true });
     return stdout;
   } catch {
     return undefined;
   }
 }
 
-export async function probeGpu(): Promise<GpuInfo> {
+const DEFAULT_ENV: ProbeEnv = {
+  platform,
+  totalmem,
+  freemem,
+  tmpdir,
+  execFile: defaultExecFile,
+  readFile: (path, encoding) => readFile(path, encoding),
+  readdir: (path) => readdir(path),
+  mkdtemp: (prefix) => mkdtemp(prefix),
+  open: (path, flags, mode) => open(path, flags, mode),
+  rm: (path, opts) => rm(path, opts),
+  hrtimeNs: () => process.hrtime.bigint(),
+};
+
+function resolveEnv(override?: Partial<ProbeEnv>): ProbeEnv {
+  return override ? { ...DEFAULT_ENV, ...override } : DEFAULT_ENV;
+}
+
+// Probe reports HONEST free VRAM (raw nvidia-smi / sysfs). The usable-memory backoff — a fixed
+// headroom floor plus a fraction-of-total cap — lives in one place, `usableBytes` (footprint.ts),
+// so the planner can't double-count it (was: a 0.90 here + a 1.5 GiB subtraction downstream).
+
+export async function probeGpu(envOverride?: Partial<ProbeEnv>): Promise<GpuInfo> {
+  const env = resolveEnv(envOverride);
+
   // NVIDIA — any platform with nvidia-smi on PATH.
-  const smi = await run("nvidia-smi", ["--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"]);
+  const smi = await env.execFile("nvidia-smi", ["--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"]);
   if (smi) {
     const gpus = parseNvidiaSmiCsv(smi);
     const g = pickPrimaryGpu(gpus);
@@ -52,44 +74,69 @@ export async function probeGpu(): Promise<GpuInfo> {
         vramFreeBytes: g.vramFreeBytes,
         bandwidthBytesPerSec: bw.bytesPerSec,
         bandwidthConfidence: bw.confidence,
-        ...(note ? { note } : {}),
+        ...(note !== undefined ? { note } : {}),
       };
     }
   }
 
   // Apple Silicon — unified memory.
-  if (platform() === "darwin") {
-    const brand = (await run("sysctl", ["-n", "machdep.cpu.brand_string"]))?.trim() ?? "Apple Silicon";
-    const total = totalmem();
+  if (env.platform() === "darwin") {
+    const brand = (await env.execFile("sysctl", ["-n", "machdep.cpu.brand_string"]))?.trim() ?? "Apple Silicon";
+    const total = env.totalmem();
     const vram = Math.floor(total * 0.75); // ~recommendedMaxWorkingSetSize
     const bw = appleBandwidth(brand);
     return {
       vendor: "apple",
       name: brand,
       vramTotalBytes: vram,
-      vramFreeBytes: Math.min(vram, freemem()),
+      vramFreeBytes: Math.min(vram, env.freemem()),
       bandwidthBytesPerSec: bw.bytesPerSec,
       bandwidthConfidence: bw.confidence,
     };
   }
 
-  // AMD on Linux — kernel sysfs (no subprocess).
-  if (platform() === "linux") {
-    const total = await readFile("/sys/class/drm/card0/device/mem_info_vram_total", "utf8")
-      .then((s) => Number(s.trim()))
-      .catch(() => NaN);
-    if (!Number.isNaN(total) && total > 0) {
-      const used = await readFile("/sys/class/drm/card0/device/mem_info_vram_used", "utf8")
+  // AMD on Linux — kernel sysfs (no subprocess), scanning all /sys/class/drm/card* entries.
+  if (env.platform() === "linux") {
+    const entries = await env.readdir("/sys/class/drm").catch(() => [] as string[]);
+    const cards = entries
+      .map((entry) => {
+        const m = DRM_CARD_RE.exec(entry);
+        return m?.[1] !== undefined ? { name: entry, index: Number(m[1]) } : undefined;
+      })
+      .filter((c): c is { name: string; index: number } => c !== undefined)
+      .sort((a, b) => a.index - b.index);
+
+    const amdGpus: Array<{ card: string; vramTotalBytes: number; vramFreeBytes: number }> = [];
+    for (const card of cards) {
+      const base = `/sys/class/drm/${card.name}/device`;
+      const total = await env
+        .readFile(`${base}/mem_info_vram_total`, "utf8")
         .then((s) => Number(s.trim()))
         .catch(() => NaN);
-      const free = Number.isNaN(used) ? total : total - used;
+      if (Number.isFinite(total) && total > 0) {
+        const used = await env
+          .readFile(`${base}/mem_info_vram_used`, "utf8")
+          .then((s) => Number(s.trim()))
+          .catch(() => NaN);
+        const free = Number.isFinite(used) && used >= 0 ? Math.max(0, total - used) : total;
+        amdGpus.push({ card: card.name, vramTotalBytes: total, vramFreeBytes: free });
+      }
+    }
+
+    const primary = pickPrimaryGpu(amdGpus);
+    if (primary) {
+      const note =
+        amdGpus.length > 1
+          ? `${amdGpus.length} AMD GPUs detected; planning against the largest (${primary.card}). Multi-GPU tensor-split is not modeled yet — treat the others as spare.`
+          : undefined;
       return {
         vendor: "amd",
         name: "AMD GPU (sysfs)",
-        vramTotalBytes: total,
-        vramFreeBytes: Math.max(0, free),
+        vramTotalBytes: primary.vramTotalBytes,
+        vramFreeBytes: primary.vramFreeBytes,
         bandwidthBytesPerSec: 200 * 1_000_000_000, // no AMD bandwidth table yet — err low so an unlisted card never over-predicts
         bandwidthConfidence: "unknown",
+        ...(note !== undefined ? { note } : {}),
       };
     }
   }
@@ -97,18 +144,19 @@ export async function probeGpu(): Promise<GpuInfo> {
   return { vendor: "none", name: "none (CPU-only)", vramTotalBytes: 0, vramFreeBytes: 0, bandwidthBytesPerSec: 0, bandwidthConfidence: "unknown" };
 }
 
-export async function probeRam(): Promise<RamInfo> {
-  const totalBytes = totalmem();
-  let freeBytes = freemem(); // correct on Windows (ullAvailPhys); refined below on Linux/macOS
-  const p = platform();
+export async function probeRam(envOverride?: Partial<ProbeEnv>): Promise<RamInfo> {
+  const env = resolveEnv(envOverride);
+  const totalBytes = env.totalmem();
+  let freeBytes = env.freemem(); // correct on Windows (ullAvailPhys); refined below on Linux/macOS
+  const p = env.platform();
 
   if (p === "linux") {
-    const parsed = parseMemInfo(await readFile("/proc/meminfo", "utf8").catch(() => ""));
+    const parsed = parseMemInfo(await env.readFile("/proc/meminfo", "utf8").catch(() => ""));
     if (parsed.availableBytes !== undefined) freeBytes = parsed.availableBytes;
   } else if (p === "darwin") {
-    const vm = await run("vm_stat", []);
+    const vm = await env.execFile("vm_stat", []);
     if (vm) {
-      const parsed = parseVmStat(vm, 16384); // Apple Silicon page size = 16 KiB
+      const parsed = parseVmStat(vm);
       if (parsed.availableBytes !== undefined) freeBytes = parsed.availableBytes;
     }
   }
@@ -116,7 +164,7 @@ export async function probeRam(): Promise<RamInfo> {
   let bandwidthBytesPerSec = 0;
   let bandwidthConfidence: Confidence = "unknown";
   if (p === "win32") {
-    const csv = await run("powershell", [
+    const csv = await env.execFile("powershell", [
       "-NoProfile",
       "-NonInteractive",
       "-Command",
@@ -124,7 +172,7 @@ export async function probeRam(): Promise<RamInfo> {
     ]);
     if (csv) {
       const { mtPerSec, dimmCount, dataWidthBits } = parseWin32Memory(csv);
-      if (mtPerSec) {
+      if (mtPerSec !== undefined) {
         const channels = Math.min(Math.max(dimmCount, 1), 2); // consumer boards are dual-channel
         bandwidthBytesPerSec = ramBandwidthBytesPerSec(mtPerSec, channels, dataWidthBits);
         bandwidthConfidence = "estimated";
@@ -139,27 +187,36 @@ export async function probeRam(): Promise<RamInfo> {
   return { totalBytes, freeBytes, bandwidthBytesPerSec, bandwidthConfidence };
 }
 
-async function probeNvme(opts: ProbeOptions): Promise<{ bytesPerSec?: number; confidence: Confidence }> {
+async function probeNvme(opts: ProbeOptions, env: ProbeEnv): Promise<{ bytesPerSec?: number; confidence: Confidence }> {
   if (!opts.measureDisk) return { confidence: "unknown" };
-  const file = join(opts.diskBenchDir ?? tmpdir(), `bytefit-bench-${process.pid}.bin`);
+
+  let benchDir: string | undefined;
+  let fh: ProbeFileHandle | undefined;
   try {
+    benchDir = await env.mkdtemp(join(opts.diskBenchDir ?? env.tmpdir(), "bytefit-bench-"));
+    const file = join(benchDir, "bench.bin");
+    const flags = fsConstants.O_RDWR | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW ?? 0);
+    fh = await env.open(file, flags, 0o600);
+
     const sizeMiB = 64;
     const buf = Buffer.alloc(MiB);
-    const wfh = await open(file, "w");
-    for (let i = 0; i < sizeMiB; i++) await wfh.write(buf, 0, MiB);
-    await wfh.sync();
-    await wfh.close();
+    for (let i = 0; i < sizeMiB; i++) {
+      await fh.write(buf, 0, MiB, i * MiB);
+    }
+    await fh.sync();
 
-    const start = process.hrtime.bigint();
-    const rfh = await open(file, "r");
+    const start = env.hrtimeNs();
     const rbuf = Buffer.alloc(MiB);
     let read = 0;
     for (let i = 0; i < sizeMiB; i++) {
-      const { bytesRead } = await rfh.read(rbuf, 0, MiB, i * MiB);
+      const { bytesRead } = await fh.read(rbuf, 0, MiB, i * MiB);
       read += bytesRead;
     }
-    await rfh.close();
-    const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+    const seconds = Number(env.hrtimeNs() - start) / 1e9;
+    if (!Number.isFinite(seconds) || seconds <= 0 || read <= 0) {
+      return { confidence: "unknown" };
+    }
+
     // SPEC §3.1: random expert-access reads run ~3–6× below sequential; discount the sequential read.
     // Critically, a portable Node read can't bypass the OS page cache (the 64 MiB we just wrote is still
     // resident), so the raw figure over-reads vs the device — cap it at a conservative effective-random
@@ -173,7 +230,12 @@ async function probeNvme(opts: ProbeOptions): Promise<{ bytesPerSec?: number; co
   } catch {
     return { confidence: "unknown" };
   } finally {
-    await rm(file, { force: true }).catch(() => {});
+    if (fh !== undefined) {
+      await fh.close().catch(() => {});
+    }
+    if (benchDir !== undefined) {
+      await env.rm(benchDir, { recursive: true, force: true }).catch(() => {});
+    }
   }
 }
 
@@ -182,7 +244,8 @@ async function probeNvme(opts: ProbeOptions): Promise<{ bytesPerSec?: number; co
  * Each sub-probe degrades gracefully (missing binary / unreadable path → conservative fallback).
  */
 export async function probe(opts: ProbeOptions = {}): Promise<ProbeResult> {
-  const [gpu, ram, nvme] = await Promise.all([probeGpu(), probeRam(), probeNvme(opts)]);
+  const env = resolveEnv(opts.env);
+  const [gpu, ram, nvme] = await Promise.all([probeGpu(env), probeRam(env), probeNvme(opts, env)]);
 
   const notes: string[] = [];
   if (gpu.vendor === "none") notes.push("No GPU detected — CPU-only; weights run from RAM.");

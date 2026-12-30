@@ -156,7 +156,7 @@ export function plan(req: PlanRequest): Loadout {
       kvCacheType,
       contextLength,
       reasoning,
-      refusal: placed.refusal,
+      ...(placed.refusal !== undefined ? { refusal: placed.refusal } : {}),
     };
   }
 
@@ -245,7 +245,7 @@ export function recommend(
   const interactive = useCase !== "bulk";
   return models
     .map((model) => {
-      const loadout = plan({ hardware, model, options });
+      const loadout = plan(options !== undefined ? { hardware, model, options } : { hardware, model });
       return { loadout, capabilityScore: scoreLoadout(model, loadout, interactive) };
     })
     .filter((r) => r.loadout.verdict !== "refused")

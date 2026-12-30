@@ -14,9 +14,13 @@ export async function catalogFromGgufFile(path: string): Promise<CatalogEntry | 
   return model ? { id: basename(path), source: "local", model } : undefined;
 }
 
-/** Lightweight directory index of `*.gguf` filenames without opening or parsing any file. */
+/**
+ * Lightweight directory index of `*.gguf` filenames without opening or parsing any file.
+ * Propagates `readdir` errors (e.g. `ENOENT`, `EACCES`) so callers surface unreadable paths,
+ * while individual unreadable/corrupt `.gguf` files are skipped when resolved.
+ */
 export async function indexLocalDir(dir: string): Promise<CatalogIndexEntry[]> {
-  const names = await readdir(dir).catch(() => [] as string[]);
+  const names = await readdir(dir);
   return names
     .filter((name) => name.toLowerCase().endsWith(".gguf"))
     .map((name) => ({

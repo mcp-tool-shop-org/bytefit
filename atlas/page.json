@@ -14,13 +14,21 @@
       "kind": "part",
       "name": "src",
       "partLabel": "src"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "site",
+      "partLabel": "the site"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 3,
       "assigned": 0,
-      "changed": 10,
+      "changed": 42,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -29,58 +37,37 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "ci now also runs src/tests/site-a11y.test.ts.",
+        "sentence": "ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "src/tests/site-a11y.test.ts"
+          ".github/workflows/ci.yml"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also runs src/tests/site-a11y.test.ts.",
+        "sentence": "ci now also runs site/astro.config.mjs and site/src/.",
         "subjects": [
-          ".github/workflows/release.yml",
-          "src/tests/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": ".github/dependabot.yml is now read by src/tests/site-a11y.test.ts.",
-        "subjects": [
-          ".github/dependabot.yml",
-          "src/tests/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/ is now read by src/tests/site-a11y.test.ts.",
-        "subjects": [
-          "site/",
-          "src/tests/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/astro.config.mjs is now read by src/tests/site-a11y.test.ts.",
-        "subjects": [
+          ".github/workflows/ci.yml",
           "site/astro.config.mjs",
-          "src/tests/site-a11y.test.ts"
+          "site/src/"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "And 3 more new writers and readers of places.",
-        "subjects": []
+        "sentence": ".github/workflows/ci.yml is now read by .github/workflows/ci.yml.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          ".github/workflows/ci.yml"
+        ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 10 changed content, across 4 parts.",
+        "sentence": "3 files added and 42 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "13dd23412fe11ba8ab46bdb8d96ad989693466d9",
-      "generatedAt": "2026-12-29T20:39:05.983Z"
+      "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
+      "generatedAt": "2026-12-29T20:46:33.753Z"
     },
     "unchanged": false
   },
@@ -89,9 +76,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
+  "commit": "cb9e9790e9b8f463fde78f4be35781383faff8bd",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly TypeScript (53 files), CSS (2), JavaScript (2), Astro (1) and PowerShell (1). Work enters through 6 doors; ci, Deploy site to GitHub Pages, Release, @mcptoolshop/bytefit and bytefit each reach 1 part, and ci is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run bytefit. People import @mcptoolshop/bytefit.",
+  "derived": "6 parts, mostly TypeScript (54 files), Astro (3), CSS (2), JavaScript (2) and PowerShell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages. People run bytefit.",
   "doors": [
     {
       "builds": [
@@ -107,12 +94,19 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 8
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 51
         }
       ],
       "runs": [
+        "site/astro.config.mjs",
+        "site/src/",
         "src/tests/catalog.test.ts",
         "src/tests/cli.test.ts",
         "src/tests/docs-drift.test.ts",
@@ -133,15 +127,15 @@
         "src/tests/safe-io.test.ts",
         "src/tests/site-a11y.test.ts"
       ],
-      "runsCount": 19,
-      "runsMore": 16,
+      "runsCount": 21,
+      "runsMore": 18,
       "sends": [
         "uploads coverage to Codecov"
       ],
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push touching 11 paths",
+        "on a push to main touching 9 paths",
         "or by hand"
       ]
     },
@@ -158,7 +152,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 8
         }
       ],
       "runs": [
@@ -220,7 +214,7 @@
       "runsMore": 16,
       "sends": [
         "uploads dist-tarballs/* and files named at run time to the release",
-        "publishes to npm and creates a GitHub release (on a run by hand, only with dry_run false)"
+        "publishes a package to npm, chosen by the tag and creates a GitHub release, (on a run by hand, only with dry_run false)"
       ],
       "stages": [],
       "triggers": [
@@ -275,7 +269,8 @@
       "runsMore": 0,
       "sends": [],
       "stages": [],
-      "triggers": []
+      "triggers": [],
+      "unpublished": true
     },
     {
       "checks": [],
@@ -310,10 +305,10 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T20:46:33.753Z",
+  "generatedAt": "2026-12-30T00:30:04.049Z",
   "limits": [
-    "2 reads go to a path their caller passes, not to this repository.",
-    "1 write and 1 read go to a temporary directory or a path their caller passes, not to this repository.",
+    "2 reads use paths built at run time and are not named here.",
+    "4 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the home directory (.ollama/) or a path its caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],

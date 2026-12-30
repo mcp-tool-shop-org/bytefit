@@ -157,40 +157,48 @@ test("fetchBoundedBytes aborts oversized streaming HTTP 200 and HTTP 206 before 
 
 test("fetchBoundedBytes enforces host allowlist, HTTPS->HTTP downgrade block, and maxRedirects", async () => {
   const seenUrls: string[] = [];
-  const fetchImpl = (async (url: string) => {
+  const fetchImpl = ((url: string) => {
     seenUrls.push(url);
     if (url === "https://huggingface.co/start") {
-      return new Response(null, {
-        status: 302,
-        headers: { location: "https://cas-bridge.xethub.hf.co/blob" },
-      });
+      return Promise.resolve(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://cas-bridge.xethub.hf.co/blob" },
+        }),
+      );
     }
     if (url === "https://cas-bridge.xethub.hf.co/blob") {
-      return new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 });
+      return Promise.resolve(new Response(new Uint8Array([1, 2, 3, 4]), { status: 200 }));
     }
     if (url === "https://huggingface.co/to-evil") {
-      return new Response(null, {
-        status: 302,
-        headers: { location: "https://evil.example/payload" },
-      });
+      return Promise.resolve(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://evil.example/payload" },
+        }),
+      );
     }
     if (url === "https://huggingface.co/downgrade") {
-      return new Response(null, {
-        status: 302,
-        headers: { location: "http://127.0.0.1/downgraded" },
-      });
+      return Promise.resolve(
+        new Response(null, {
+          status: 302,
+          headers: { location: "http://127.0.0.1/downgraded" },
+        }),
+      );
     }
     if (url.startsWith("https://huggingface.co/hop/")) {
       const n = Number(url.split("/").pop());
       if (n < 6) {
-        return new Response(null, {
-          status: 302,
-          headers: { location: `https://huggingface.co/hop/${n + 1}` },
-        });
+        return Promise.resolve(
+          new Response(null, {
+            status: 302,
+            headers: { location: `https://huggingface.co/hop/${n + 1}` },
+          }),
+        );
       }
-      return new Response("done", { status: 200 });
+      return Promise.resolve(new Response("done", { status: 200 }));
     }
-    return new Response("not found", { status: 404 });
+    return Promise.resolve(new Response("not found", { status: 404 }));
   }) as unknown as typeof fetch;
 
   const opts = {

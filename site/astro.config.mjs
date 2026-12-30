@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'bytefit',
-      logo: { src: './src/assets/logo.png', alt: '', href: '/bytefit/', replacesTitle: true },
+      logo: { src: './src/assets/logo.png', alt: '', replacesTitle: true },
       description: 'Hardware-aware local-LLM loadout planner: chooses model class, quant, KV-cache, context, and offload policy for your VRAM/RAM, and refuses configs that would silently page to disk.',
       disable404Route: true,
       social: [
@@ -19,6 +19,10 @@ export default defineConfig({
       sidebar: [
         { label: 'Handbook', items: [{ autogenerate: { directory: 'handbook' } }] },
       ],
+      components: {
+        Search: './src/components/Search.astro',
+        MarkdownContent: './src/components/MarkdownContent.astro',
+      },
       customCss: ['./src/styles/starlight-custom.css'],
     }),
   ],

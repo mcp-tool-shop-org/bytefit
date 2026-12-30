@@ -4,6 +4,7 @@ import type { GgufHeader } from "./types.js";
 
 const CHUNK_SIZE = 256 << 10; // 256 KiB streaming read window
 const MAX_READ = 64 << 20; // 64 MiB total read budget across the header + tensor-info pass
+const DEFAULT_SKIP_PREFIXES = ["tokenizer."] as const;
 const EMPTY_BUF = Buffer.alloc(0);
 
 /** Create a seekable `ByteSource` over an open `FileHandle` with a hard byte-read budget. */
@@ -35,15 +36,17 @@ export function createFileByteSource(fh: FileHandle, size: number, maxBytes = MA
 
 /**
  * Read GGUF metadata from a local file in a single streaming pass (never re-reads offset 0 and
- * never loads tensor weight data). Pass `opts.skipPrefixes` (e.g. `["tokenizer."]`) to skip
- * unread fixed-width scalar arrays via direct offset seek without reading their bytes into memory.
+ * never loads tensor weight data). Skips `tokenizer.` keys by default (seeking past unread scalar
+ * arrays without reading their bytes into memory); pass `{ skipPrefixes: [] }` to include them.
  */
 export async function readGgufMetadata(path: string, opts?: ParseGgufOptions): Promise<GgufHeader> {
+  const effectiveOpts: ParseGgufOptions =
+    opts?.skipPrefixes !== undefined ? opts : { ...opts, skipPrefixes: DEFAULT_SKIP_PREFIXES };
   const fh = await open(path, "r");
   try {
     const { size } = await fh.stat();
     const source = createFileByteSource(fh, size, MAX_READ);
-    return await parseGgufStream(source, opts);
+    return await parseGgufStream(source, effectiveOpts);
   } finally {
     await fh.close();
   }

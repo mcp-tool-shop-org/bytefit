@@ -19,6 +19,9 @@ on:
 permissions:
   contents: read
 
+env:
+  RELEASE_NODE_VERSION: "26.14.0"
+
 concurrency:
   group: ${{ github.workflow }}-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
@@ -42,7 +45,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.14.0"
+          node-version: ${{ env.RELEASE_NODE_VERSION }}
           package-manager-cache: false
 
       - name: Resolve release tag
@@ -102,7 +105,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.14.0"
+          node-version: ${{ env.RELEASE_NODE_VERSION }}
           package-manager-cache: false
 
       - name: Install dependencies & build
@@ -188,6 +191,16 @@ jobs:
           fi
           rm -f "${NOTES_FILE}"
 
+      - name: Upload staged release tarball for publish-npm
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-tarball
+          path: |
+            dist-tarballs/*.tgz
+            dist-tarballs/checksums-*.txt
+          if-no-files-found: error
+          retention-days: 1
+
   publish-npm:
     name: Publish to npm via OIDC
     needs: [verify, stage-draft]
@@ -206,7 +219,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "26.14.0"
+          node-version: ${{ env.RELEASE_NODE_VERSION }}
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
 
@@ -232,19 +245,43 @@ jobs:
             }
           ' "${NPM_VER}"
 
-      - name: Install dependencies & build
+      - name: Download staged release tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tarball
+          path: dist-tarballs
+
+      - name: Verify staged tarball checksum
+        env:
+          PKG_VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          npm ci
-          npm run build
+          set -euo pipefail
+          shopt -s nullglob
+          TARBALLS=(dist-tarballs/*.tgz)
+          if [ "${#TARBALLS[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly 1 tarball in dist-tarballs/, found ${#TARBALLS[@]}"
+            exit 1
+          fi
+          pushd dist-tarballs >/dev/null
+          sha256sum -c "checksums-${PKG_VERSION}.txt"
+          popd >/dev/null
 
       - name: Publish to npm with provenance (OIDC trusted publisher)
         env:
           PKG_VERSION: ${{ needs.verify.outputs.version }}
         run: |
+          set -euo pipefail
+          shopt -s nullglob
+          TARBALLS=(dist-tarballs/*.tgz)
+          if [ "${#TARBALLS[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly 1 tarball in dist-tarballs/, found ${#TARBALLS[@]}"
+            exit 1
+          fi
+          TARBALL="${TARBALLS[0]}"
           if npm view "@mcptoolshop/bytefit@${PKG_VERSION}" version >/dev/null 2>&1; then
             echo "::notice::@mcptoolshop/bytefit@${PKG_VERSION} is already published on npm; skipping publish."
           else
-            npm publish --provenance --access public
+            npm publish "${TARBALL}" --provenance --access public
           fi
 
   publish-release:

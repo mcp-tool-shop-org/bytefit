@@ -9,19 +9,19 @@
       "externals": 0,
       "files": [
         {
-          "hash": "0ae90f9443b8b4421165a2123a7580fd7ec97f1f41db09e1c38206c05d6975ea",
+          "hash": "4063d367556a89ebb8a725ca78b99f28432d739a8511bc9b683c3baa9218ddf2",
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "66aa9ad2f1bb19c3e991fcfff7c5073ec6bc6183d7729296663906bc69cf4864",
+          "hash": "0e6e4cc14470c8068b7a49b61067b2a60e36ce77cabd11b5ef51a63169377872",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "926d865c8e6d61a69808466ec614d6a6d6f2927f7e3ec7037cf15d7d21e44542",
+          "hash": "23bb9fa28b1ec8d7f346c59c08805d7cbcb1ee06beeb7aa72d8d2497d71d1c94",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "2a8d6368dbab54dd5479d9ebdcc1c73556b020d2c8545ab94c4b46e1bafb4d22",
+          "hash": "19892aecf0061d798eb68324d94432f35fc60573218f5a15266d853c34d0bcc6",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -182,7 +182,7 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "9f0448b09a2b370d137b2491ebcd5805610a8137e7ae7eb83a96bd07feff622b",
+          "hash": "bae5af8339b28ee831dcb09191920153a9f47fc38744089f6400ea46f442afe6",
           "importNames": [
             {
               "form": "import",
@@ -222,15 +222,15 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "18c354c33acf5eb68dbf055fddd24e5064d861a94756fd897ba8700a5e06cf69",
+          "hash": "7f54c23a71cf77b6eaebcad1bc51b7f6c55e4df8d0ba29ea7411b3f098aedda8",
           "path": "package-lock.json"
         },
         {
-          "hash": "6460cff819d84ad7c4e795fcc64eb6194d7557e1d7c2f37ec70c440104cd22cf",
+          "hash": "25e6c30e32f41da92b98279bb69f18731e4db3283253a723894ba22dc196e863",
           "path": "package.json"
         },
         {
-          "hash": "d4caa285d1b92bcbd1443b74d3525e2c442bb330c5cf956707a240d233887be8",
+          "hash": "70ba37de6dad3c8f0e5a5264639073a887fc6b43284f9d36e308c86326adcd3c",
           "path": "tsconfig.json"
         }
       ],
@@ -253,7 +253,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "ca67d46fa35d8acd876f700bb7318c82e8524bf86c4eef0200e2571885c4828e",
+          "hash": "b3fb4c09f8a47e60d26498f47e1ed5da95972a9e5855f67bd8bc0bbd32eeda5d",
           "importNames": [
             {
               "form": "import",
@@ -309,16 +309,80 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "295b7f6c7f2145177af4ad2d8299e1bb8ebeec0aa43c58ec75b8d249715e2eb1",
+          "hash": "adffd1cd7a193bf27b2018f0a64f37b3de5c94fa16bea542b39a05dffa5d1918",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "220a655b00e4a652956b47a1e3157a073748c269bad9f6a56000b9da69410199",
+          "hash": "7e51b8289178163a5db26c4ea0529c1b1f78aa849986f35d4a5d3f04006e64f7",
           "path": "site/package.json"
         },
         {
           "hash": "e8d86e6b0579e75262bb7e59432cb9397f59d184b1ecd931dc14a51153c34cd7",
           "path": "site/src/assets/logo.png"
+        },
+        {
+          "hash": "e40cec6485276c79c6a9423dcf45a51d1e2274b6b5a307c9e75445c3d7eb585b",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 10,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/MarkdownContent.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 11,
+              "names": [
+                {
+                  "name": "wrapAccessibleTablesHtml"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/accessible-tables",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
+          "path": "site/src/components/MarkdownContent.astro"
+        },
+        {
+          "hash": "162d4923bfef0a7becac195418ada3878b4865cd056379cae5b3e90323ff6d85",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 11,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/Search.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -378,7 +442,11 @@
           "path": "site/src/content/docs/handbook/security.md"
         },
         {
-          "hash": "ecce10d4fa8ae8404be59999cbf50d6eb0e62c8cc47f9b46909f9a8bfc3e47ad",
+          "hash": "fc4b6213d414a9649901bf0f2e40b90ad89b14f1f8e95c5ac970094470286c75",
+          "path": "site/src/env.d.ts"
+        },
+        {
+          "hash": "1e1dd8a9ac1a4d1a7d63fe9788c6604fce290f2baf2fee84151e8870c54d04c1",
           "importNames": [
             {
               "form": "import",
@@ -483,14 +551,14 @@
         },
         {
           "constantOnly": true,
-          "hash": "69226894db1b3cef85fb2fc567157f0fefc9436bf130deaf77836fbe38daef81",
+          "hash": "ce8fe747ec86b2d2a4ec7ffc891b4949ea98082c766583406785d1f2644e4644",
           "importNames": [
             {
               "form": "import",
               "line": 1,
               "names": [
                 {
-                  "name": "SiteConfig",
+                  "name": "DefaultSiteConfig",
                   "type": true
                 }
               ],
@@ -512,7 +580,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "91d1c40e36a52bca68e70c56a1cb516b1eb0c8b79077302e2d76864f77fab5cb",
+          "hash": "f5a29326c8d6b9dd8f268a3479c542308a6c99a4cf66df520867132ecf707232",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -531,7 +599,7 @@
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 0,
+      "dynamicReads": 2,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 0,
@@ -551,30 +619,30 @@
             {
               "in": "resolveHfFetchPolicy",
               "kind": "catch",
-              "line": 97
+              "line": 119
             },
             {
               "in": "readAt",
               "kind": "throw",
-              "line": 158
+              "line": 181
             },
             {
               "in": "readAt",
               "kind": "throw",
-              "line": 192
+              "line": 215
             },
             {
               "in": "readAt",
               "kind": "throw",
-              "line": 199
+              "line": 222
             },
             {
               "in": "readAt",
               "kind": "throw",
-              "line": 208
+              "line": 231
             }
           ],
-          "hash": "5e90343e73c2545acebd61dc5c138820b8a7f3e7bfc6f71015f47013d5b5afc0",
+          "hash": "1c5d84f725325a6dd974ae261072434646241844e0bb8d451753c0d7e9a44178",
           "importOrder": [
             "src/gguf/index.ts",
             "src/catalog/ollama.ts",
@@ -618,7 +686,7 @@
             "catalogFromGgufFile",
             "indexLocalDir"
           ],
-          "hash": "7a9f59dea1f2381818d675e42460494beadd1cec8b40f08769f7fc85f4865c04",
+          "hash": "ac3dd1ac046025e14828d879eb65c6f40000ab3736e5f6f8360d006ed021f714",
           "importOrder": [
             "src/gguf/index.ts",
             "src/catalog/to-model-meta.ts",
@@ -645,25 +713,25 @@
             {
               "in": "blobPathFromManifest",
               "kind": "catch",
-              "line": 77
+              "line": 180
             },
             {
               "in": "ollamaFetch",
               "kind": "catch",
-              "line": 102
+              "line": 205
             },
             {
               "in": "ollamaFetch",
               "kind": "catch",
-              "line": 121
+              "line": 224
             },
             {
               "in": "resolveOllamaModel",
               "kind": "catch",
-              "line": 144
+              "line": 252
             }
           ],
-          "hash": "eaf0bfacc11eb18c3796e07b6b929c91d30206667c3254a7ccf94408b8150696",
+          "hash": "b8bfe67b93a1e1251528ab5d6de3f97b2332e1fc214f0f0130997f79dbb692fa",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -765,37 +833,27 @@
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 197
+              "line": 203
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 201
+              "line": 207
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 205
+              "line": 211
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 234
+              "line": 240
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 248
-            },
-            {
-              "in": "fetchBoundedBytes",
-              "kind": "throw",
-              "line": 252
-            },
-            {
-              "in": "fetchBoundedBytes",
-              "kind": "catch",
-              "line": 257
+              "line": 254
             },
             {
               "in": "fetchBoundedBytes",
@@ -804,33 +862,43 @@
             },
             {
               "in": "fetchBoundedBytes",
-              "kind": "throw",
-              "line": 277
+              "kind": "catch",
+              "line": 263
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 305
+              "line": 264
             },
             {
               "in": "fetchBoundedBytes",
               "kind": "throw",
-              "line": 318
+              "line": 283
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 311
+            },
+            {
+              "in": "fetchBoundedBytes",
+              "kind": "throw",
+              "line": 324
             },
             {
               "in": "fetchBoundedJson",
               "kind": "throw",
-              "line": 354
+              "line": 360
             }
           ],
-          "hash": "257da746a5fefbc008b0706c16ee4251dd8fd5a00af51da4bfb6a67c4d1c8b0a",
+          "hash": "af97301375fa4a11d239d338a402a99a56748ae04dd5ccb4ea65cc60fec05d0f",
           "path": "src/catalog/safe-io.ts"
         },
         {
           "exports": [
             "toModelMeta"
           ],
-          "hash": "460636c39dda075c2ed6f8c838c4d1314ec0179e502c2d9e3d749b688ca8f1e7",
+          "hash": "1a652a88b39aaff9b67337343eb0ad6cd88366cc102b73bc8fd3996f309a524c",
           "importOrder": [
             "src/types.ts",
             "src/gguf/index.ts"
@@ -856,12 +924,22 @@
           ],
           "failurePaths": [
             {
+              "in": "runCli",
+              "kind": "catch",
+              "line": 211
+            },
+            {
+              "in": "runCli",
+              "kind": "catch",
+              "line": 254
+            },
+            {
               "in": "isMainModule",
               "kind": "catch",
-              "line": 264
+              "line": 314
             }
           ],
-          "hash": "6ff071b049a2b921a222b5ca1627c8bb8fe4926a2bf84317d6b41ac6c2271f5e",
+          "hash": "72d28f3e51567868a38286579ee582b004f075618b95db223073a46846eac492",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -870,17 +948,17 @@
             {
               "calls": [
                 {
-                  "line": 101,
+                  "line": 113,
                   "name": "catalogFromOllama",
                   "target": null
                 },
                 {
-                  "line": 102,
+                  "line": 116,
                   "name": "catalogFromDir",
                   "target": null
                 },
                 {
-                  "line": 103,
+                  "line": 117,
                   "name": "catalogFromHuggingFace",
                   "target": null
                 }
@@ -893,17 +971,17 @@
             {
               "calls": [
                 {
-                  "line": 110,
+                  "line": 124,
                   "name": "indexOllamaModels",
                   "target": null
                 },
                 {
-                  "line": 111,
+                  "line": 127,
                   "name": "indexLocalDir",
                   "target": null
                 },
                 {
-                  "line": 112,
+                  "line": 128,
                   "name": "indexHuggingFaceRepo",
                   "target": null
                 }
@@ -917,28 +995,28 @@
               "calls": [
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 101,
+                  "line": 113,
                   "name": "catalogFromOllama",
                   "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 102,
+                  "line": 116,
                   "name": "catalogFromDir",
                   "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 103,
+                  "line": 117,
                   "name": "catalogFromHuggingFace",
                   "target": null,
                   "via": "gatherCatalog"
                 },
                 {
                   "branch": "cmd === \"recommend\"",
-                  "line": 179,
+                  "line": 215,
                   "name": "recommend",
                   "target": {
                     "file": "src/index.ts"
@@ -946,28 +1024,28 @@
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 110,
+                  "line": 124,
                   "name": "indexOllamaModels",
                   "target": null,
                   "via": "indexCatalog"
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 111,
+                  "line": 127,
                   "name": "indexLocalDir",
                   "target": null,
                   "via": "indexCatalog"
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 112,
+                  "line": 128,
                   "name": "indexHuggingFaceRepo",
                   "target": null,
                   "via": "indexCatalog"
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 238,
+                  "line": 284,
                   "name": "plan",
                   "target": {
                     "file": "src/index.ts"
@@ -975,7 +1053,7 @@
                 },
                 {
                   "branch": "cmd === \"plan\"",
-                  "line": 239,
+                  "line": 285,
                   "name": "emit",
                   "target": {
                     "file": "src/index.ts"
@@ -1006,7 +1084,7 @@
             "emitLmStudio",
             "emitOllama"
           ],
-          "hash": "4117db938ea52f97fc904bc22d9d399fd80663fa7319113c4dd4a63727218497",
+          "hash": "ff2b827707da7a57045690f0c4f41b6bcdd3b084171f360ff11bf7a495172e95",
           "importOrder": [
             "src/types.ts",
             "src/emit/types.ts"
@@ -1079,7 +1157,7 @@
             "ggufToModelInfo",
             "parseSizeLabel"
           ],
-          "hash": "dd29565663a21d493188e20d577a92b2810c92d67580a4b06941a830f66b4c24",
+          "hash": "6dcff33eb689a3e0984854ca39b7ca116fddeccf157d1d85a00ed1cd1656a261",
           "importOrder": [
             "src/gguf/types.ts",
             "src/types.ts",
@@ -1134,97 +1212,87 @@
               "line": 84
             },
             {
+              "in": "parseValueType",
+              "kind": "throw",
+              "line": 101
+            },
+            {
               "in": "ensure",
               "kind": "throw",
-              "line": 107
+              "line": 114
             },
             {
               "in": "bounded",
               "kind": "throw",
-              "line": 122
-            },
-            {
-              "in": "readValueSync",
-              "kind": "throw",
-              "line": 182
-            },
-            {
-              "in": "skipValueSync",
-              "kind": "throw",
-              "line": 216
-            },
-            {
-              "in": "skipValueSync",
-              "kind": "throw",
-              "line": 218
+              "line": 129
             },
             {
               "in": "checkKnownEof",
               "kind": "throw",
-              "line": 274
+              "line": 277
             },
             {
               "in": "ensure",
               "kind": "throw",
-              "line": 280
+              "line": 283
             },
             {
               "in": "ensure",
               "kind": "throw",
-              "line": 299
+              "line": 302
+            },
+            {
+              "in": "validateStringLenAt",
+              "kind": "throw",
+              "line": 317
+            },
+            {
+              "in": "validateStringLenAt",
+              "kind": "throw",
+              "line": 321
+            },
+            {
+              "in": "validateStringLenAt",
+              "kind": "throw",
+              "line": 326
             },
             {
               "in": "boundedCount",
               "kind": "throw",
-              "line": 313
+              "line": 333
             },
             {
               "in": "boundedCount",
               "kind": "throw",
-              "line": 316
-            },
-            {
-              "in": "boundedStringLen",
-              "kind": "throw",
-              "line": 324
-            },
-            {
-              "in": "boundedStringLen",
-              "kind": "throw",
-              "line": 327
+              "line": 336
             },
             {
               "in": "skip",
               "kind": "throw",
-              "line": 335
+              "line": 348
             },
             {
               "in": "skip",
               "kind": "throw",
-              "line": 340
+              "line": 353
             },
             {
               "in": "skip",
               "kind": "throw",
-              "line": 367
+              "line": 380
             },
             {
-              "in": "readValueStream",
+              "in": "readScalarArray",
               "kind": "throw",
-              "line": 476
+              "line": 522
             },
             {
-              "in": "skipValueStream",
+              "in": "readScalarArray",
               "kind": "throw",
-              "line": 508
-            },
-            {
-              "in": "skipValueStream",
-              "kind": "throw",
-              "line": 510
+              "line": 567
             }
           ],
-          "hash": "a384dda89e81be20d056f8a37e6c427c255070be576343f66274386b3354c391",
+          "hash": "e94e3dee19e56b729bae97857f7d0487f427404ffdd32e0a028e3170691ec0a2",
           "importsFiles": [
             "src/gguf/types.ts"
           ],
@@ -1239,10 +1307,10 @@
             {
               "in": "readAt",
               "kind": "throw",
-              "line": 20
+              "line": 21
             }
           ],
-          "hash": "cdd4f687c600a1343c565288837a286e65e20eeb081981fc8863d2090167b258",
+          "hash": "71d4072448ec49bc9230038df1eade15da14b0dbce6a0a7d1522c7339f5fc27e",
           "importsFiles": [
             "src/gguf/parse.ts",
             "src/gguf/types.ts"
@@ -1313,7 +1381,7 @@
             "plan",
             "recommend"
           ],
-          "hash": "1c6dc4bc9b50be3a5b501e66d23071df4a2429d62e39829f20505d1e5e82bd2d",
+          "hash": "ffad897aa3a49b24438d5e9827390cd1c14321037aea616e36c48b9e4f8d68e7",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -1344,7 +1412,7 @@
           "path": "src/probe/gpu-tables.ts"
         },
         {
-          "hash": "6d88cbe04bd54b5c7256aa1f433d6bc03a023482cd29ac92315d24986908a6bb",
+          "hash": "2029bfba501399ac687f334b17810a3be62a52eaebbaf1b65fa83cc200c777b5",
           "importOrder": [
             "src/probe/probe.ts",
             "src/probe/gpu-tables.ts",
@@ -1369,7 +1437,7 @@
             "pickPrimaryGpu",
             "ramBandwidthBytesPerSec"
           ],
-          "hash": "a757ae481586ed8766cbb8887953e262f6b6cd94de1c3c780b9aea7c4e9603b4",
+          "hash": "b19c0f168cf365babdc133f3ecb197dc525a1e6dc488f87114aacd908550c19e",
           "path": "src/probe/parsers.ts"
         },
         {
@@ -1380,17 +1448,17 @@
           ],
           "failurePaths": [
             {
-              "in": "run",
+              "in": "defaultExecFile",
               "kind": "catch",
-              "line": 31
+              "line": 29
             },
             {
               "in": "probeNvme",
               "kind": "catch",
-              "line": 173
+              "line": 230
             }
           ],
-          "hash": "b461a17fa1e36da9b4b6e7ace41f13b8eec55505bf1a8c4d70b7663bb9a41f0f",
+          "hash": "6ccc422925e616d568b6ebcd742277ea633d3801d54fd6b4943b7a2a2005e9ea",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -1408,7 +1476,7 @@
           "path": "src/probe/probe.ts"
         },
         {
-          "hash": "f7a3e49960335cc0927b56f43c8c31c9c7197527da75a1be088be1987aba4d43",
+          "hash": "c977ad345b6ef5e6c14575ba819271368d2778926410cf29a7c9319b0bb046b9",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1452,7 +1520,7 @@
           "path": "src/roofline.ts"
         },
         {
-          "hash": "29bbce6559f96ad8160ad4388a7a1611f60ee3eb88d26940c9af97adf4940236",
+          "hash": "998a999d6f608d48bc44f6b8cb8330c7c2232fadf027f1b0a5621155ce6a82c3",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1461,7 +1529,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "f2082f4fb6b1b73ea764474a8d535ed4c53b696e437ae0fbf1e22de9c910f8a4",
+          "hash": "d486974826c4ce41d696cb5882b28ebc5d7f2e0f679bfd6f55d00ce64d4c9400",
           "importsFiles": [
             "src/cli.ts",
             "src/index.ts",
@@ -1479,7 +1547,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "aa29d56974ddbdc0aae5e979cf51bcfc58615cf37ef46102dc9e4ed937ddfcf6",
+          "hash": "8659e2e6b1866332ecadba3203fe597242cf31052a6c031df61e13e317c0bd77",
           "importsFiles": [
             "src/index.ts",
             "src/tests/fixtures.ts"
@@ -1505,7 +1573,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "50ec63f88f637c6febd0f28bb499654664ae670ee1369bb159daf6a733507e27",
+          "hash": "f371732c7634c0dd0161fed8994b2dc5ef1529224162771d93a3e33e2d43b930",
           "importNames": [
             {
               "form": "import",
@@ -1536,14 +1604,14 @@
           "exports": [
             "buildGguf"
           ],
-          "hash": "32b9befd8cb9a01ab03f446bfbf9fbe803f0e76c5124d53760202a6eb300bd30",
+          "hash": "eac656058686713044885c0f577754745678f537eaa2be1ddf6989cc9356a440",
           "importsFiles": [
             "src/gguf/index.ts"
           ],
           "path": "src/tests/gguf-fixture.ts"
         },
         {
-          "hash": "3edf34b3ef6568af638000c23444d092c20fc74823f3d0fd2e23861e28d9448c",
+          "hash": "46d1e85968a539d9bbdf6092e1e020befaeb9b3885b170fdeca108627210a028",
           "importOrder": [
             "src/gguf/parse.ts",
             "src/gguf/index.ts"
@@ -1556,7 +1624,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "f9898ada4b76b608de27c6d2444f061298a6b65db8416efe5f3d84ae9651b47b",
+          "hash": "81e095649ef1ff1969a29b47b340240b60f044deb20bdb6bfa23e6d8f831a41e",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1565,7 +1633,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "b58e699a8781777dfa36f30188345f400f623b41c1451c320a35eccea2662aec",
+          "hash": "ffb0fac95eae2f6a6082f84c1c301a418473bfb3ba5d2a1b4826388ab7e47807",
           "importOrder": [
             "src/gguf/index.ts",
             "src/catalog/to-model-meta.ts",
@@ -1590,7 +1658,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "08ace0ac15fbf812bf64f0f09260b3c4a68e32e8fd8c31036622ef663aa9e3dc",
+          "hash": "012991a069c5d4bc4ec4675fd8d1840b03d3aa41375c6c791f14049c7b885a7a",
           "importsFiles": [
             "src/index.ts",
             "src/tests/gguf-fixture.ts"
@@ -1608,7 +1676,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "0443e885699865d46e5510f9e627988d5392a3a20e8bb17e082e951e196508a5",
+          "hash": "d285505f963919b0fc010c774fcbf9ec3d053f9cea0abb7f926c95d62ef39914",
           "importsFiles": [
             "src/index.ts",
             "src/tests/fixtures.ts"
@@ -1617,7 +1685,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "448ceaa48e9c7d466a98c3e58d76ea923d9cacc7f8184d978399f6ae44ab9db7",
+          "hash": "9d8345223a6b3c6a9a3e7d6665ab828c5ce1ca1ce74ce3083f3d5f69e40b76ef",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -1650,7 +1718,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "bc6fd67bf8bccba5a34a18f65b8d58e4b61a741129ae2050576eb33dfb843e3f",
+          "hash": "630004cdccb67e3a19db0a9cef4ecc8bd5ee623fc68f9ff864191adf16a3f49c",
           "importOrder": [
             "src/index.ts",
             "src/catalog/index.ts",
@@ -1665,7 +1733,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "63021590c9d70a3870ca44f2b93fa65de5accd637a6d0df8a5b6c1e9a00c9292",
+          "hash": "287a5d318447eb33e6dfae70fda2f295f92dc80b7e09455c806e49b20a91091a",
           "names": [
             "site/astro.config.mjs"
           ],
@@ -1685,7 +1753,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 2,
+          "reads": 4,
           "where": [
             "caller"
           ],
@@ -1698,18 +1766,9 @@
             "home:.ollama/"
           ],
           "writes": 0
-        },
-        {
-          "reads": 1,
-          "where": [
-            "caller",
-            "temp"
-          ],
-          "writes": 1
         }
       ],
-      "outsideReads": 4,
-      "outsideWrites": 1,
+      "outsideReads": 5,
       "role": "code",
       "testRunners": [
         "node --test"
@@ -1722,6 +1781,16 @@
     {
       "checksCount": 0,
       "commands": [
+        {
+          "dir": "",
+          "job": "changes",
+          "programs": [
+            "1",
+            "echo",
+            "git"
+          ],
+          "step": "Detect site changes"
+        },
         {
           "dir": "",
           "job": "build-test",
@@ -1752,15 +1821,7 @@
           "programs": [
             "npm"
           ],
-          "step": "Dependency audit (site)"
-        },
-        {
-          "dir": "",
-          "job": "build-test",
-          "programs": [
-            "npm"
-          ],
-          "step": "6"
+          "step": "5"
         },
         {
           "dir": "",
@@ -1769,11 +1830,62 @@
             "npx"
           ],
           "step": "Coverage report for Codecov"
+        },
+        {
+          "dir": "site",
+          "job": "site-check",
+          "programs": [
+            "npm"
+          ],
+          "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "site-check",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit (site)"
+        },
+        {
+          "dir": "site",
+          "job": "site-check",
+          "programs": [
+            "npm"
+          ],
+          "step": "Typecheck site"
+        },
+        {
+          "dir": "site",
+          "job": "site-check",
+          "programs": [
+            "npm"
+          ],
+          "step": "Build site"
         }
+      ],
+      "conditional": [
+        "site-check"
       ],
       "elsewhere": [],
       "file": ".github/workflows/ci.yml",
       "jobs": [
+        {
+          "basis": "declared",
+          "name": "changes",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
         {
           "basis": "declared",
           "name": "build-test",
@@ -1799,6 +1911,10 @@
                 {
                   "from": "22",
                   "range": ">=22.0.0 <23.0.0-0"
+                },
+                {
+                  "from": "26",
+                  "range": ">=26.0.0 <27.0.0-0"
                 }
               ],
               "step": "1",
@@ -1822,10 +1938,44 @@
               }
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "site-check",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "22",
+                  "range": ">=22.0.0 <23.0.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "22"
+            }
+          ]
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "changes",
+          "path": ".github/workflows/ci.yml"
+        }
+      ],
       "name": "ci",
       "permissions": [
         "contents:read",
@@ -1834,6 +1984,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "site",
+          "depth": 0,
+          "files": 8
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 51
@@ -1841,6 +1996,21 @@
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "site-check",
+          "matched": true,
+          "path": "site/astro.config.mjs",
+          "runKind": "executes",
+          "via": "astro build"
+        },
+        {
+          "directory": true,
+          "job": "site-check",
+          "matched": true,
+          "path": "site/src/",
+          "runKind": "executes",
+          "via": "astro build"
+        },
         {
           "built": true,
           "directory": true,
@@ -1965,7 +2135,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 20,
+      "runsCount": 22,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -1985,7 +2155,7 @@
           "job": "build-test",
           "junit": true,
           "runner": "node --test",
-          "step": "6",
+          "step": "5",
           "through": [
             "npm run verify"
           ]
@@ -1996,6 +2166,9 @@
           "event": "pull_request"
         },
         {
+          "branches": [
+            "main"
+          ],
           "event": "push",
           "paths": [
             ".github/workflows/**",
@@ -2004,9 +2177,7 @@
             "eslint.config.mjs",
             "package-lock.json",
             "package.json",
-            "site/astro.config.mjs",
-            "site/package-lock.json",
-            "site/package.json",
+            "site/**",
             "src/**",
             "tsconfig.json"
           ]
@@ -2109,7 +2280,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 8
         }
       ],
       "readers": [],
@@ -2283,9 +2454,13 @@
           "dir": "",
           "job": "publish-npm",
           "programs": [
-            "npm"
+            "echo",
+            "popd",
+            "pushd",
+            "sha256sum",
+            "shopt"
           ],
-          "step": "Install dependencies & build"
+          "step": "Verify staged tarball checksum"
         },
         {
           "dir": "",
@@ -2293,7 +2468,8 @@
           "programs": [
             "1",
             "echo",
-            "npm"
+            "npm",
+            "shopt"
           ],
           "step": "Publish to npm with provenance (OIDC trusted publisher)"
         },
@@ -2318,7 +2494,7 @@
           "pushes": false,
           "sends": [
             "publishesTo:npm",
-            "packages:{\"dir\":\"\",\"name\":\"@mcptoolshop/bytefit\",\"registry\":\"npm\"}",
+            "packages:{\"chosenBy\":\"tag\",\"registry\":\"npm\"}",
             "releases"
           ],
           "stages": [],
@@ -2347,15 +2523,10 @@
           ],
           "setup": [
             {
-              "ranges": [
-                {
-                  "from": "26.14.0",
-                  "range": "26.14.0"
-                }
-              ],
               "step": "1",
+              "unresolved": "expression",
               "uses": "actions/setup-node",
-              "version": "26.14.0"
+              "version": "${{ env.RELEASE_NODE_VERSION }}"
             }
           ]
         },
@@ -2376,15 +2547,10 @@
           ],
           "setup": [
             {
-              "ranges": [
-                {
-                  "from": "26.14.0",
-                  "range": "26.14.0"
-                }
-              ],
               "step": "1",
+              "unresolved": "expression",
               "uses": "actions/setup-node",
-              "version": "26.14.0"
+              "version": "${{ env.RELEASE_NODE_VERSION }}"
             }
           ]
         },
@@ -2405,15 +2571,10 @@
           ],
           "setup": [
             {
-              "ranges": [
-                {
-                  "from": "26.14.0",
-                  "range": "26.14.0"
-                }
-              ],
               "step": "1",
+              "unresolved": "expression",
               "uses": "actions/setup-node",
-              "version": "26.14.0"
+              "version": "${{ env.RELEASE_NODE_VERSION }}"
             }
           ]
         },
@@ -2462,20 +2623,6 @@
       ],
       "readers": [],
       "runs": [
-        {
-          "built": true,
-          "directory": true,
-          "job": "publish-npm",
-          "matched": true,
-          "path": "src/",
-          "runKind": "executes",
-          "via": "tsc tsconfig.json",
-          "when": {
-            "inputs": {
-              "dry_run": false
-            }
-          }
-        },
         {
           "built": true,
           "directory": true,
@@ -2653,10 +2800,44 @@
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "stage-draft",
+          "package": "typescript",
+          "requires": ">=14.17",
+          "rule": "D1",
+          "step": "Install dependencies & build",
+          "tool": "tsc",
+          "version": "6.0.3",
+          "why": "expression"
+        },
+        {
+          "job": "verify",
+          "package": "eslint",
+          "requires": "^20.19.0 || ^22.13.0 || >=24",
+          "rule": "D1",
+          "step": "Typecheck + lint + build + test",
+          "tool": "eslint",
+          "version": "10.16.0",
+          "why": "expression"
+        },
+        {
+          "job": "verify",
+          "package": "typescript",
+          "requires": ">=14.17",
+          "rule": "D1",
+          "step": "Typecheck + lint + build + test",
+          "tool": "tsc",
+          "version": "6.0.3",
+          "why": "expression"
+        }
+      ],
       "uses": [
         "actions/attest-build-provenance",
         "actions/checkout",
+        "actions/download-artifact",
         "actions/setup-node",
+        "actions/upload-artifact",
         "sigstore/cosign-installer"
       ],
       "usesWorkflowToken": true
@@ -2770,6 +2951,7 @@
       },
       "stages": [],
       "triggers": [],
+      "unpublished": true,
       "uses": [],
       "usesWorkflowToken": false
     },
@@ -2819,8 +3001,8 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
-    "tracked": 99
+    "commit": "cb9e9790e9b8f463fde78f4be35781383faff8bd",
+    "tracked": 102
   },
   "landings": [
     {
@@ -2833,6 +3015,16 @@
         }
       ],
       "target": ".github/dependabot.yml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": ".github/workflows/ci.yml",
       "writers": []
     },
     {
@@ -2987,7 +3179,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door ci, job site-check, step Install site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -3019,8 +3211,8 @@
       "manifest": "package.json",
       "name": "c8",
       "purl": "pkg:npm/c8",
-      "range": "^11.0.0",
-      "version": "11.0.0",
+      "range": "^12.0.0",
+      "version": "12.0.0",
       "versionFrom": "package-lock.json"
     },
     {
@@ -3079,8 +3271,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.4.1",
-      "version": "2.4.1",
+      "range": "^2.4.2",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -3112,22 +3304,30 @@
       "range": "^4.2.0",
       "version": "4.3.3",
       "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/check",
+      "purl": "pkg:npm/%40astrojs/check",
+      "range": "^0.9.6",
+      "version": "0.9.12",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "typescript",
+      "purl": "pkg:npm/typescript",
+      "range": "^6.0.2",
+      "version": "6.0.3",
+      "versionFrom": "site/package-lock.json"
     }
   ],
   "packageFacts": 1,
-  "packagesPublished": [
-    {
-      "doors": [
-        "Release"
-      ],
-      "how": "named by the publish",
-      "manifest": "package.json",
-      "name": "@mcptoolshop/bytefit",
-      "purl": "pkg:npm/%40mcptoolshop/bytefit",
-      "repository": "https://github.com/mcp-tool-shop-org/bytefit",
-      "version": "1.0.2"
-    }
-  ],
+  "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
   "testFiles": 21,

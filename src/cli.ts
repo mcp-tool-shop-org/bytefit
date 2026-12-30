@@ -54,6 +54,17 @@ const BOOLEAN_FLAGS = new Set(["json", "experimental", "help", "h"]);
 /** Flags that always consume the next token as their value (even one starting with "-", e.g. `--ctx -5`). */
 const VALUE_FLAGS = new Set(["dir", "hf", "ctx", "use-case", "backend"]);
 
+const VALID_BACKENDS: readonly Backend[] = ["llama.cpp", "ollama", "lmstudio"];
+const VALID_USE_CASES: readonly UseCase[] = ["reasoning", "chat", "bulk"];
+
+function isBackend(v: string): v is Backend {
+  return v === "llama.cpp" || v === "ollama" || v === "lmstudio";
+}
+
+function isUseCase(v: string): v is UseCase {
+  return v === "reasoning" || v === "chat" || v === "bulk";
+}
+
 function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: Flags } {
   const flags: Flags = Object.create(null) as Flags;
   const positional: string[] = [];
@@ -61,7 +72,7 @@ function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: 
     const a = argv[i];
     if (a === undefined) continue;
     if (a === "-h" || a === "-help") {
-      flags.help = true; // short help flag (parseArgs only special-cased --double-dash before, so -h fell through to positional)
+      flags["help"] = true; // short help flag (parseArgs only special-cased --double-dash before, so -h fell through to positional)
       continue;
     }
     if (a.startsWith("--")) {
@@ -69,10 +80,10 @@ function parseArgs(argv: string[]): { cmd: string; positional: string[]; flags: 
       const next = argv[i + 1];
       // A boolean flag NEVER consumes the next token; a value flag always does; an unknown flag uses the
       // heuristic (consume unless the next token looks like another flag). This stops `plan --json <model>`
-      // from swallowing the model id into `flags.json`.
+      // from swallowing the model id into `flags["json"]`.
       const takesValue = next !== undefined && !BOOLEAN_FLAGS.has(key) && (VALUE_FLAGS.has(key) || !next.startsWith("-"));
       if (takesValue) {
-        flags[key] = next as string;
+        flags[key] = next;
         i++;
       } else {
         flags[key] = true;
@@ -89,18 +100,21 @@ const gbps = (n: number): string => (n / 1e9).toFixed(0);
 
 function planOptions(flags: Flags): PlanOptions {
   const o: PlanOptions = {};
-  if (typeof flags.ctx === "string") o.contextLength = Number(flags.ctx);
+  const ctx = flags["ctx"];
+  if (typeof ctx === "string") o.contextLength = Number(ctx);
   const uc = flags["use-case"];
-  if (uc === "reasoning" || uc === "chat" || uc === "bulk") o.useCase = uc as UseCase;
-  if (flags.experimental === true) o.experimentalDisk = true;
+  if (typeof uc === "string" && isUseCase(uc)) o.useCase = uc;
+  if (flags["experimental"] === true) o.experimentalDisk = true;
   return o;
 }
 
 /** Run enabled catalog sources concurrently while preserving deterministic output order (Ollama, --dir, --hf). */
 async function gatherCatalog(flags: Flags, deps: CliDeps): Promise<CatalogEntry[]> {
   const tasks: Array<Promise<CatalogEntry[]>> = [deps.catalogFromOllama()];
-  if (typeof flags.dir === "string") tasks.push(deps.catalogFromDir(flags.dir));
-  if (typeof flags.hf === "string") tasks.push(deps.catalogFromHuggingFace(flags.hf));
+  const dir = flags["dir"];
+  const hf = flags["hf"];
+  if (typeof dir === "string") tasks.push(deps.catalogFromDir(dir));
+  if (typeof hf === "string") tasks.push(deps.catalogFromHuggingFace(hf));
   const groups = await Promise.all(tasks);
   return groups.flat();
 }
@@ -108,8 +122,10 @@ async function gatherCatalog(flags: Flags, deps: CliDeps): Promise<CatalogEntry[
 /** Run enabled lightweight indexers concurrently while preserving deterministic order (Ollama, --dir, --hf). */
 async function indexCatalog(flags: Flags, deps: CliDeps): Promise<CatalogIndexEntry[]> {
   const tasks: Array<Promise<CatalogIndexEntry[]>> = [deps.indexOllamaModels()];
-  if (typeof flags.dir === "string") tasks.push(deps.indexLocalDir(flags.dir));
-  if (typeof flags.hf === "string") tasks.push(deps.indexHuggingFaceRepo(flags.hf));
+  const dir = flags["dir"];
+  const hf = flags["hf"];
+  if (typeof dir === "string") tasks.push(deps.indexLocalDir(dir));
+  if (typeof hf === "string") tasks.push(deps.indexHuggingFaceRepo(hf));
   const groups = await Promise.all(tasks);
   return groups.flat();
 }
@@ -139,31 +155,44 @@ Exit codes: 0 ok · 1 not found / refused · 2 usage error.`);
 export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): Promise<number> {
   const deps: CliDeps = depsOverride ? { ...DEFAULT_DEPS, ...depsOverride } : DEFAULT_DEPS;
   const { cmd, positional, flags } = parseArgs(argv);
-  const json = flags.json === true;
+  const json = flags["json"] === true;
 
-  if (cmd === "help" || flags.help === true || flags.h === true) {
+  if (cmd === "help" || flags["help"] === true || flags["h"] === true) {
     printHelp(deps.log);
     return 0;
   }
 
+  // Reject bare value flags with no following token (usage error, exit 2).
+  for (const key of VALUE_FLAGS) {
+    if (flags[key] === true || flags[key] === "") {
+      deps.error(`missing value for --${key}`);
+      return 2;
+    }
+  }
+
   // Reject a bad --ctx at the boundary (usage error, exit 2) instead of feeding NaN/negative/0 into
-  // the planner. `--ctx` with no value parses to boolean true → NaN here, also rejected.
-  if (flags.ctx !== undefined) {
-    const c = typeof flags.ctx === "string" ? Number(flags.ctx) : NaN;
+  // the planner.
+  const rawCtx = flags["ctx"];
+  if (rawCtx !== undefined) {
+    const c = typeof rawCtx === "string" ? Number(rawCtx) : NaN;
     if (!Number.isInteger(c) || c <= 0 || c > 1_048_576) {
-      deps.error(`bad --ctx '${String(flags.ctx)}' — expected a positive integer up to 1048576`);
+      deps.error(`bad --ctx '${String(rawCtx)}' — expected a positive integer up to 1048576`);
       return 2;
     }
   }
   // Reject an unrecognized --use-case at the boundary (it gates the quant floor) — parity with --backend/--ctx.
-  if (typeof flags["use-case"] === "string" && !["reasoning", "chat", "bulk"].includes(flags["use-case"])) {
-    deps.error(`bad --use-case '${flags["use-case"]}' — expected: reasoning | chat | bulk`);
+  const rawUseCase = flags["use-case"];
+  if (typeof rawUseCase === "string" && !isUseCase(rawUseCase)) {
+    deps.error(`bad --use-case '${rawUseCase}' — expected: ${VALID_USE_CASES.join(" | ")}`);
     return 2;
   }
 
   if (cmd === "probe") {
-    const hw = await deps.probe({ measureDisk: flags.experimental === true });
-    if (json) return deps.log(JSON.stringify(hw, null, 2)), 0;
+    const hw = await deps.probe({ measureDisk: flags["experimental"] === true });
+    if (json) {
+      deps.log(JSON.stringify(hw, null, 2));
+      return 0;
+    }
     deps.log(`${hw.gpu.name}  ${gi(hw.vramBytes)} GiB VRAM (${gi(hw.vramFreeBytes)} free) @ ${gbps(hw.vramBandwidthBytesPerSec)} GB/s`);
     deps.log(`RAM  ${gi(hw.ramBytes)} GiB (${gi(hw.ramFreeBytes)} free) @ ${(hw.ramBandwidthBytesPerSec / 1e9).toFixed(1)} GB/s`);
     if (hw.nvmeReadBytesPerSec) deps.log(`NVMe ${(hw.nvmeReadBytesPerSec / 1e9).toFixed(2)} GB/s`);
@@ -172,12 +201,22 @@ export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): P
   }
 
   if (cmd === "recommend") {
-    const [hw, cat] = await Promise.all([
-      deps.probe({ measureDisk: flags.experimental === true }),
-      gatherCatalog(flags, deps),
-    ]);
+    let hw: ProbeResult;
+    let cat: CatalogEntry[];
+    try {
+      [hw, cat] = await Promise.all([
+        deps.probe({ measureDisk: flags["experimental"] === true }),
+        gatherCatalog(flags, deps),
+      ]);
+    } catch (err) {
+      deps.error(`failed to read catalog: ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
     const recs = recommend(hw, cat.map((e) => e.model), planOptions(flags));
-    if (json) return deps.log(JSON.stringify(recs.map((r) => r.loadout), null, 2)), 0;
+    if (json) {
+      deps.log(JSON.stringify(recs.map((r) => r.loadout), null, 2));
+      return 0;
+    }
     deps.log(`${hw.gpu.name} / ${gi(hw.vramBytes)} GiB VRAM / ${gi(hw.ramBytes)} GiB RAM — ${cat.length} models, ${recs.length} runnable:\n`);
     if (cat.length === 0) deps.log("No models found — is Ollama running? (run `ollama serve`) Or pass --dir <gguf-folder>.\n");
     for (const r of recs) {
@@ -199,16 +238,23 @@ export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): P
       deps.error("usage: bytefit plan <model-id> [--backend llama.cpp|ollama|lmstudio] [--ctx N] [--use-case chat|reasoning|bulk] [--experimental]");
       return 2;
     }
-    const backendArg = typeof flags.backend === "string" ? flags.backend : "llama.cpp";
-    const valid: Backend[] = ["llama.cpp", "ollama", "lmstudio"];
-    if (!valid.includes(backendArg as Backend)) {
-      deps.error(`unknown backend '${backendArg}' (use: ${valid.join(" | ")})`);
+    const rawBackend = flags["backend"];
+    const backendArg = typeof rawBackend === "string" ? rawBackend : "llama.cpp";
+    if (!isBackend(backendArg)) {
+      deps.error(`unknown backend '${backendArg}' (use: ${VALID_BACKENDS.join(" | ")})`);
       return 2;
     }
-    const [hw, indexed] = await Promise.all([
-      deps.probe({ measureDisk: flags.experimental === true }),
-      indexCatalog(flags, deps),
-    ]);
+    let hw: ProbeResult;
+    let indexed: CatalogIndexEntry[];
+    try {
+      [hw, indexed] = await Promise.all([
+        deps.probe({ measureDisk: flags["experimental"] === true }),
+        indexCatalog(flags, deps),
+      ]);
+    } catch (err) {
+      deps.error(`failed to read catalog: ${err instanceof Error ? err.message : String(err)}`);
+      return 1;
+    }
     // Deterministic resolution: exact id wins; otherwise a prefix must be UNIQUE (no arbitrary pick).
     const exact = indexed.find((e) => e.id === id);
     const prefixed = indexed.filter((e) => e.id.startsWith(id));
@@ -236,8 +282,12 @@ export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): P
       return 1;
     }
     const lo = plan({ hardware: hw, model: entry.model, options: planOptions(flags) });
-    const out = emit(lo, backendArg as Backend);
-    if (json) return deps.log(JSON.stringify({ loadout: lo, command: out }, null, 2)), 0;
+    const out = emit(lo, backendArg);
+    const exitCode = lo.verdict === "refused" ? 1 : 0;
+    if (json) {
+      deps.log(JSON.stringify({ loadout: lo, command: out }, null, 2));
+      return exitCode;
+    }
 
     deps.log(
       `${lo.modelId}: ${lo.verdict.toUpperCase()}${lo.quant ? ` ${lo.quant} ${lo.kvCacheType} ctx${lo.contextLength}` : ""}${lo.predictedTokensPerSec ? ` ~${lo.predictedTokensPerSec.toFixed(0)} tok/s` : ""}`,
@@ -249,7 +299,7 @@ export async function runCli(argv: string[], depsOverride?: Partial<CliDeps>): P
     if (out.env && Object.keys(out.env).length) deps.log(`  env: ${Object.entries(out.env).map(([k, v]) => `${k}=${v}`).join(" ")}`);
     if (out.options && Object.keys(out.options).length) deps.log(`  options: ${JSON.stringify(out.options)}`);
     for (const w of out.warnings) deps.log(`  ! ${w}`);
-    return 0;
+    return exitCode;
   }
 
   deps.error(`unknown command '${cmd}' (use: probe | recommend | plan <model>)`);
@@ -271,7 +321,7 @@ if (isMainModule()) {
     .then((code) => process.exit(code))
     .catch((err) => {
       // Redacted structured error by default; the full stack (with host paths) only under BYTEFIT_DEBUG.
-      if (process.env.BYTEFIT_DEBUG) console.error(err);
+      if (process.env["BYTEFIT_DEBUG"]) console.error(err);
       else
         console.error(
           `bytefit: internal error [RUNTIME_ERROR]: ${err instanceof Error ? err.message : String(err)}\n  hint: re-run with BYTEFIT_DEBUG=1 for the full stack.`,

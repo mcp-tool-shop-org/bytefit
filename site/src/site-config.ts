@@ -1,13 +1,13 @@
-import type { SiteConfig } from '@mcptoolshop/site-theme';
+import type { DefaultSiteConfig } from '@mcptoolshop/site-theme';
 
-export const config: SiteConfig = {
+export const config: DefaultSiteConfig = {
   title: '@mcptoolshop/bytefit',
   description:
     'Hardware-aware local-LLM loadout planner: chooses model class, quant, KV-cache, context, and offload policy for your VRAM/RAM, and refuses configs that would silently page to disk.',
   logoBadge: 'B',
   brandName: 'bytefit',
   repoUrl: 'https://github.com/mcp-tool-shop-org/bytefit',
-  npmUrl: 'https://www.npmjs.com/package/@mcptoolshop/bytefit',
+  packageUrl: 'https://www.npmjs.com/package/@mcptoolshop/bytefit',
   footerText:
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>',
 

@@ -40,7 +40,7 @@ export interface ByteSource {
   /** Read up to `length` bytes starting at `offset`. Returns an empty Buffer at EOF. */
   readAt(offset: number, length: number): Promise<Buffer>;
   /** Known total byte length of the resource, if available (used for EOF validation on skip). */
-  readonly totalSize?: number;
+  readonly totalSize?: number | undefined;
   /**
    * When true, skipping unread bytes advances the logical offset directly without calling `readAt`
    * on the skipped payload (local files). When false, skips advance sequentially via `readAt`.
@@ -94,8 +94,15 @@ function shouldSkipKey(key: string, skipPrefixes?: readonly string[]): boolean {
   return false;
 }
 
-function scalarByteSize(type: number): number | undefined {
-  return GGUF_SCALAR_BYTE_SIZE[type as GgufValueType];
+function parseValueType(raw: number): GgufValueType {
+  if (Number.isInteger(raw) && raw >= 0 && raw <= 12) {
+    return raw;
+  }
+  throw new GgufError(`unknown GGUF value type ${raw}`);
+}
+
+function scalarByteSize(type: GgufValueType): number | undefined {
+  return GGUF_SCALAR_BYTE_SIZE[type];
 }
 
 class SyncReader {
@@ -154,7 +161,7 @@ class SyncReader {
   }
 }
 
-function readValueSync(r: SyncReader, type: number, depth = 0): GgufValue {
+function readValueSync(r: SyncReader, type: GgufValueType, depth = 0): GgufValue {
   validateArrayDepth(depth);
   switch (type) {
     case GgufValueType.UINT8: return r.u8();
@@ -170,7 +177,7 @@ function readValueSync(r: SyncReader, type: number, depth = 0): GgufValue {
     case GgufValueType.INT64: return r.i64();
     case GgufValueType.FLOAT64: return r.f64();
     case GgufValueType.ARRAY: {
-      const sub = r.u32();
+      const sub = parseValueType(r.u32());
       const rawCount = r.u64();
       const count = r.bounded(rawCount, "array length");
       validateArrayCount(count);
@@ -178,12 +185,10 @@ function readValueSync(r: SyncReader, type: number, depth = 0): GgufValue {
       for (let i = 0; i < count; i++) arr.push(readValueSync(r, sub, depth + 1));
       return arr;
     }
-    default:
-      throw new GgufError(`unknown GGUF value type ${type}`);
   }
 }
 
-function skipValueSync(r: SyncReader, type: number, depth = 0): void {
+function skipValueSync(r: SyncReader, type: GgufValueType, depth = 0): void {
   validateArrayDepth(depth);
   const fixedSize = scalarByteSize(type);
   if (fixedSize !== undefined) {
@@ -195,7 +200,7 @@ function skipValueSync(r: SyncReader, type: number, depth = 0): void {
     return;
   }
   if (type === GgufValueType.ARRAY) {
-    const sub = r.u32();
+    const sub = parseValueType(r.u32());
     const rawCount = r.u64();
     const count = validateArrayCount(rawCount);
     r.bounded(count, "array length");
@@ -213,9 +218,7 @@ function skipValueSync(r: SyncReader, type: number, depth = 0): void {
       for (let i = 0; i < count; i++) skipValueSync(r, sub, depth + 1);
       return;
     }
-    throw new GgufError(`unknown GGUF value type ${sub}`);
   }
-  throw new GgufError(`unknown GGUF value type ${type}`);
 }
 
 /**
@@ -235,7 +238,7 @@ export function parseGguf(bytes: Buffer, opts?: ParseGgufOptions): GgufHeader {
   const metadata = new Map<string, GgufValue>();
   for (let i = 0; i < kvCount; i++) {
     const key = r.str();
-    const valueType = r.u32();
+    const valueType = parseValueType(r.u32());
     if (shouldSkipKey(key, skipPrefixes)) {
       skipValueSync(r, valueType);
     } else {
@@ -303,9 +306,26 @@ class StreamReader {
       nextOffset += chunk.length;
     }
 
-    this.buf = parts.length === 1 ? parts[0]! : Buffer.concat(parts, have);
+    this.buf = parts.length === 1 && parts[0] !== undefined ? parts[0] : Buffer.concat(parts, have);
     this.bufStart = this.pos;
     this.bufEnd = this.pos + this.buf.length;
+  }
+
+  private validateStringLenAt(n: number, atPos: number): number {
+    if (!Number.isSafeInteger(n) || n < 0) {
+      this.pos = atPos;
+      throw new GgufTruncatedError(`string length ${n} is out of range`);
+    }
+    if (n > MAX_STRING_BYTES) {
+      this.pos = atPos;
+      throw new GgufError(`string length ${n} exceeds maximum (${MAX_STRING_BYTES})`);
+    }
+    const total = this.source.totalSize;
+    if (total !== undefined && atPos + n > total) {
+      this.pos = atPos;
+      throw new GgufTruncatedError(`string length: need ${n} bytes at offset ${atPos}, source has ${total}`);
+    }
+    return n;
   }
 
   boundedCount(n: number, maxAllowed: number, what: string): number {
@@ -320,14 +340,7 @@ class StreamReader {
   }
 
   boundedStringLen(n: number): number {
-    if (!Number.isSafeInteger(n) || n < 0) {
-      throw new GgufTruncatedError(`string length ${n} is out of range`);
-    }
-    if (n > MAX_STRING_BYTES) {
-      throw new GgufError(`string length ${n} exceeds maximum (${MAX_STRING_BYTES})`);
-    }
-    this.checkKnownEof(n, "string length");
-    return n;
+    return this.validateStringLenAt(n, this.pos);
   }
 
   async skip(n: number): Promise<void> {
@@ -447,9 +460,122 @@ class StreamReader {
     const len = this.boundedStringLen(await this.u64());
     await this.skip(len);
   }
+
+  /**
+   * Batch-skip a STRING array, consuming all complete entries in the active chunk synchronously
+   * and awaiting only when crossing buffer boundaries.
+   */
+  async skipStringArray(count: number): Promise<void> {
+    let i = 0;
+    while (i < count) {
+      let rel = this.pos - this.bufStart;
+      const bufLen = this.buf.length;
+      while (i < count && rel + 8 <= bufLen) {
+        const rawLen = Number(this.buf.readBigUInt64LE(rel));
+        const len = this.validateStringLenAt(rawLen, this.bufStart + rel + 8);
+        if (rel + 8 + len > bufLen) break;
+        rel += 8 + len;
+        i++;
+      }
+      this.pos = this.bufStart + rel;
+      if (i < count) {
+        await this.skipStr();
+        i++;
+      }
+    }
+  }
+
+  /**
+   * Batch-read a STRING array, decoding all complete entries in the active chunk synchronously
+   * and awaiting only when crossing buffer boundaries.
+   */
+  async readStringArray(count: number): Promise<string[]> {
+    const arr = new Array<string>(count);
+    let i = 0;
+    while (i < count) {
+      let rel = this.pos - this.bufStart;
+      const bufLen = this.buf.length;
+      while (i < count && rel + 8 <= bufLen) {
+        const rawLen = Number(this.buf.readBigUInt64LE(rel));
+        const len = this.validateStringLenAt(rawLen, this.bufStart + rel + 8);
+        if (rel + 8 + len > bufLen) break;
+        arr[i] = this.buf.toString("utf8", rel + 8, rel + 8 + len);
+        rel += 8 + len;
+        i++;
+      }
+      this.pos = this.bufStart + rel;
+      if (i < count) {
+        arr[i] = await this.str();
+        i++;
+      }
+    }
+    return arr;
+  }
+
+  /**
+   * Batch-read a fixed-width scalar array, decoding all complete elements in the active chunk
+   * synchronously and awaiting only when refilling the buffer.
+   */
+  async readScalarArray(sub: GgufValueType, count: number): Promise<GgufValue[]> {
+    const elemSize = scalarByteSize(sub);
+    if (elemSize === undefined) {
+      throw new GgufError(`unknown GGUF value type ${sub}`);
+    }
+    this.checkKnownEof(count * elemSize, "array byte length");
+    const arr = new Array<GgufValue>(count);
+    let i = 0;
+    while (i < count) {
+      const availElems = Math.floor((this.bufEnd - this.pos) / elemSize);
+      if (availElems > 0) {
+        const take = Math.min(count - i, availElems);
+        let rel = this.pos - this.bufStart;
+        switch (sub) {
+          case GgufValueType.UINT8:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readUInt8(rel); rel += 1; }
+            break;
+          case GgufValueType.INT8:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readInt8(rel); rel += 1; }
+            break;
+          case GgufValueType.BOOL:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readUInt8(rel) !== 0; rel += 1; }
+            break;
+          case GgufValueType.UINT16:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readUInt16LE(rel); rel += 2; }
+            break;
+          case GgufValueType.INT16:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readInt16LE(rel); rel += 2; }
+            break;
+          case GgufValueType.UINT32:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readUInt32LE(rel); rel += 4; }
+            break;
+          case GgufValueType.INT32:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readInt32LE(rel); rel += 4; }
+            break;
+          case GgufValueType.FLOAT32:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readFloatLE(rel); rel += 4; }
+            break;
+          case GgufValueType.UINT64:
+            for (let k = 0; k < take; k++) { arr[i++] = Number(this.buf.readBigUInt64LE(rel)); rel += 8; }
+            break;
+          case GgufValueType.INT64:
+            for (let k = 0; k < take; k++) { arr[i++] = Number(this.buf.readBigInt64LE(rel)); rel += 8; }
+            break;
+          case GgufValueType.FLOAT64:
+            for (let k = 0; k < take; k++) { arr[i++] = this.buf.readDoubleLE(rel); rel += 8; }
+            break;
+          default:
+            throw new GgufError(`unknown GGUF value type ${sub}`);
+        }
+        this.pos = this.bufStart + rel;
+      } else {
+        await this.ensure(elemSize);
+      }
+    }
+    return arr;
+  }
 }
 
-async function readValueStream(r: StreamReader, type: number, depth = 0): Promise<GgufValue> {
+async function readValueStream(r: StreamReader, type: GgufValueType, depth = 0): Promise<GgufValue> {
   validateArrayDepth(depth);
   switch (type) {
     case GgufValueType.UINT8: return r.u8();
@@ -465,19 +591,24 @@ async function readValueStream(r: StreamReader, type: number, depth = 0): Promis
     case GgufValueType.INT64: return r.i64();
     case GgufValueType.FLOAT64: return r.f64();
     case GgufValueType.ARRAY: {
-      const sub = await r.u32();
+      const sub = parseValueType(await r.u32());
       const count = validateArrayCount(await r.u64());
       r.boundedCount(count, MAX_ARRAY_ELEMENTS, "array length");
+      if (count > 0) validateArrayDepth(depth + 1);
+      if (sub === GgufValueType.STRING) {
+        return r.readStringArray(count);
+      }
+      if (scalarByteSize(sub) !== undefined) {
+        return r.readScalarArray(sub, count);
+      }
       const arr: GgufValue[] = [];
       for (let i = 0; i < count; i++) arr.push(await readValueStream(r, sub, depth + 1));
       return arr;
     }
-    default:
-      throw new GgufError(`unknown GGUF value type ${type}`);
   }
 }
 
-async function skipValueStream(r: StreamReader, type: number, depth = 0): Promise<void> {
+async function skipValueStream(r: StreamReader, type: GgufValueType, depth = 0): Promise<void> {
   validateArrayDepth(depth);
   const fixedSize = scalarByteSize(type);
   if (fixedSize !== undefined) {
@@ -489,7 +620,7 @@ async function skipValueStream(r: StreamReader, type: number, depth = 0): Promis
     return;
   }
   if (type === GgufValueType.ARRAY) {
-    const sub = await r.u32();
+    const sub = parseValueType(await r.u32());
     const count = validateArrayCount(await r.u64());
     r.boundedCount(count, MAX_ARRAY_ELEMENTS, "array length");
     const elemSize = scalarByteSize(sub);
@@ -498,16 +629,11 @@ async function skipValueStream(r: StreamReader, type: number, depth = 0): Promis
       return;
     }
     if (sub === GgufValueType.STRING) {
-      for (let i = 0; i < count; i++) await r.skipStr();
+      await r.skipStringArray(count);
       return;
     }
-    if (sub === GgufValueType.ARRAY) {
-      for (let i = 0; i < count; i++) await skipValueStream(r, sub, depth + 1);
-      return;
-    }
-    throw new GgufError(`unknown GGUF value type ${sub}`);
+    for (let i = 0; i < count; i++) await skipValueStream(r, sub, depth + 1);
   }
-  throw new GgufError(`unknown GGUF value type ${type}`);
 }
 
 /**
@@ -526,7 +652,7 @@ export async function parseGgufStream(source: ByteSource, opts?: ParseGgufOption
   const metadata = new Map<string, GgufValue>();
   for (let i = 0; i < kvCount; i++) {
     const key = await r.str();
-    const valueType = await r.u32();
+    const valueType = parseValueType(await r.u32());
     if (shouldSkipKey(key, skipPrefixes)) {
       await skipValueStream(r, valueType);
     } else {

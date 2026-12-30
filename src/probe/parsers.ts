@@ -1,4 +1,5 @@
 const MIB = 1024 * 1024;
+const DEFAULT_MACOS_PAGE_SIZE = 4096;
 
 /** Parse `nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader,nounits` (MiB). */
 export function parseNvidiaSmiCsv(
@@ -41,12 +42,31 @@ export function parseMemInfo(text: string): { totalBytes?: number; availableByte
     const bytes = Number(m[1]) * 1024;
     return Number.isFinite(bytes) ? bytes : undefined;
   };
-  return { totalBytes: kb("MemTotal"), availableBytes: kb("MemAvailable") };
+  const totalBytes = kb("MemTotal");
+  const availableBytes = kb("MemAvailable");
+  return {
+    ...(totalBytes !== undefined ? { totalBytes } : {}),
+    ...(availableBytes !== undefined ? { availableBytes } : {}),
+  };
 }
 
-/** Parse macOS `vm_stat`: usable ≈ (free + inactive) pages × page size. */
-export function parseVmStat(text: string, pageSizeBytes = 4096): { availableBytes?: number } {
-  if (!Number.isFinite(pageSizeBytes) || pageSizeBytes <= 0) return {};
+/**
+ * Parse macOS `vm_stat`: usable ≈ (free + inactive) pages × page size.
+ * When `pageSizeBytes` is omitted, reads `(page size of N bytes)` from the `vm_stat` header
+ * (16384 on Apple Silicon, 4096 on Intel Macs), falling back to 4096 if absent.
+ */
+export function parseVmStat(text: string, pageSizeBytes?: number): { availableBytes?: number } {
+  let effectivePageSize: number;
+  if (pageSizeBytes !== undefined) {
+    if (!Number.isFinite(pageSizeBytes) || pageSizeBytes <= 0) return {};
+    effectivePageSize = pageSizeBytes;
+  } else {
+    const headerMatch = /page size of\s+(\d+)\s+bytes/i.exec(text);
+    const parsedPageSize = headerMatch?.[1] !== undefined ? Number(headerMatch[1]) : NaN;
+    effectivePageSize =
+      Number.isFinite(parsedPageSize) && parsedPageSize > 0 ? parsedPageSize : DEFAULT_MACOS_PAGE_SIZE;
+  }
+
   const pages = (key: string): number | undefined => {
     const m = new RegExp(`${key}:\\s+(\\d+)\\.`, "m").exec(text);
     if (!m || m[1] === undefined) return undefined;
@@ -56,7 +76,7 @@ export function parseVmStat(text: string, pageSizeBytes = 4096): { availableByte
   const free = pages("Pages free");
   const inactive = pages("Pages inactive");
   if (free === undefined && inactive === undefined) return {};
-  const availableBytes = ((free ?? 0) + (inactive ?? 0)) * pageSizeBytes;
+  const availableBytes = ((free ?? 0) + (inactive ?? 0)) * effectivePageSize;
   return Number.isFinite(availableBytes) ? { availableBytes } : {};
 }
 
@@ -95,5 +115,9 @@ export function parseWin32Memory(csv: string): { mtPerSec?: number; dimmCount: n
     }
     if (Number.isFinite(dw) && dw > 0) dataWidthBits = dw;
   }
-  return { mtPerSec: mt > 0 ? mt : undefined, dimmCount, dataWidthBits };
+  return {
+    ...(mt > 0 ? { mtPerSec: mt } : {}),
+    dimmCount,
+    dataWidthBits,
+  };
 }

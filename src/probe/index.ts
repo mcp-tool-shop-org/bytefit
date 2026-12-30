@@ -8,4 +8,13 @@ export {
   parseWin32Memory,
   ramBandwidthBytesPerSec,
 } from "./parsers.js";
-export type { GpuInfo, RamInfo, ProbeResult, ProbeOptions, GpuVendor, Confidence } from "./types.js";
+export type {
+  GpuInfo,
+  RamInfo,
+  ProbeResult,
+  ProbeOptions,
+  ProbeEnv,
+  ProbeFileHandle,
+  GpuVendor,
+  Confidence,
+} from "./types.js";
