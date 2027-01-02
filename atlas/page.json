@@ -26,9 +26,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 0,
       "assigned": 0,
-      "changed": 42,
+      "changed": 13,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -36,38 +36,31 @@
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also runs site/astro.config.mjs and site/src/.",
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now also read by src/tests/site-a11y.test.ts.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "site/astro.config.mjs",
-          "site/src/"
+          "src/tests/site-a11y.test.ts"
         ]
       },
       {
         "kind": "landing",
-        "sentence": ".github/workflows/ci.yml is now read by .github/workflows/ci.yml.",
+        "sentence": ".github/workflows/pages.yml is now read by .github/workflows/ci.yml and src/tests/site-a11y.test.ts.",
         "subjects": [
+          ".github/workflows/pages.yml",
           ".github/workflows/ci.yml",
-          ".github/workflows/ci.yml"
+          "src/tests/site-a11y.test.ts"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 42 changed content, across 4 parts.",
+        "sentence": "13 files changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "5b623d405ce728a0292d76e170992abe96193f1b",
-      "generatedAt": "2026-12-29T20:46:33.753Z"
+      "commit": "cb9e9790e9b8f463fde78f4be35781383faff8bd",
+      "generatedAt": "2026-12-30T00:30:04.049Z"
     },
     "unchanged": false
   },
@@ -76,7 +69,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "cb9e9790e9b8f463fde78f4be35781383faff8bd",
+  "commit": "1b5a4dde336ef62edeaeda607d1918463d8c4818",
   "defaultBranch": "main",
   "derived": "6 parts, mostly TypeScript (54 files), Astro (3), CSS (2), JavaScript (2) and PowerShell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages. People run bytefit.",
   "doors": [
@@ -305,10 +298,10 @@
   "edges": [],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-30T00:30:04.049Z",
+  "generatedAt": "2027-01-02T04:04:38.320Z",
   "limits": [
-    "2 reads use paths built at run time and are not named here.",
-    "4 reads go to a path their caller passes, not to this repository.",
+    "1 write and 2 reads use paths built at run time and are not named here.",
+    "2 writes and 4 reads go to a path their caller passes, not to this repository.",
     "1 read goes to the home directory (.ollama/) or a path its caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
@@ -339,7 +332,7 @@
     "src": 19
   },
   "testedCodeParts": 1,
-  "unnamedWrites": 0,
+  "unnamedWrites": 1,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],

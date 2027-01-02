@@ -157,3 +157,23 @@ test("built site HTML (when present) satisfies landing and handbook a11y contrac
     );
   }
 });
+
+test("pages.yml audits and typechecks the site before deploy and ci.yml detects pages.yml changes via three-dot PR diff", () => {
+  const pagesYml = readUtf8(".github/workflows/pages.yml");
+  const auditIdx = pagesYml.indexOf("npm audit --audit-level=moderate");
+  const checkIdx = pagesYml.indexOf("npm run check");
+  const buildIdx = pagesYml.indexOf("npm run build");
+  assert.ok(auditIdx !== -1, "pages.yml must run npm audit --audit-level=moderate");
+  assert.ok(checkIdx !== -1, "pages.yml must run npm run check");
+  assert.ok(buildIdx !== -1 && auditIdx < buildIdx && checkIdx < buildIdx, "pages.yml must audit and typecheck before build");
+
+  const ciYml = readUtf8(".github/workflows/ci.yml");
+  assert.ok(
+    ciYml.includes(".github/workflows/pages.yml"),
+    "ci.yml site change detection must include .github/workflows/pages.yml",
+  );
+  assert.ok(
+    ciYml.includes("${PR_BASE_SHA}...${HEAD_SHA}"),
+    "ci.yml pull_request site change detection must use three-dot diff against PR base SHA",
+  );
+});

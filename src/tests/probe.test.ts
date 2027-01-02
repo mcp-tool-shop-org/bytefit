@@ -369,3 +369,112 @@ test("ProbeEnv: probeNvme uses single exclusive O_CREAT|O_EXCL handle, closes be
   assert.equal(rmCalled, false);
   assert.equal(mkdtempFail.nvmeConfidence, "unknown");
 });
+
+test("probeGpu on macOS skips nvidia-smi and queries sysctl directly", async () => {
+  const cmds: string[] = [];
+  const gpu = await probeGpu(
+    stubEnv({
+      platform: () => "darwin",
+      totalmem: () => 64 * GiB,
+      freemem: () => 32 * GiB,
+      execFile: (cmd) => {
+        cmds.push(cmd);
+        return Promise.resolve(cmd === "sysctl" ? "Apple M4 Max\n" : undefined);
+      },
+    }),
+  );
+  assert.equal(gpu.vendor, "apple");
+  assert.deepEqual(cmds, ["sysctl"]);
+});
+
+test("probeRam on win32 caches static RAM speed and invalidates on totalmem change, expiry, or corrupt JSON", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "bytefit-ram-cache-"));
+  try {
+    let psCalls = 0;
+    let nowMs = 1_700_000_000_000;
+    const makeEnv = (totalBytes: number): Partial<ProbeEnv> => ({
+      platform: () => "win32",
+      totalmem: () => totalBytes,
+      freemem: () => Math.floor(totalBytes / 2),
+      cacheDir: () => dir,
+      now: () => nowMs,
+      execFile: (cmd) => {
+        if (cmd === "powershell") {
+          psCalls++;
+          return Promise.resolve("5600,5600,64\n5600,5600,64\n");
+        }
+        return Promise.resolve(undefined);
+      },
+    });
+
+    // 1. Cold call invokes PowerShell once and writes cache.
+    const first = await probeRam(makeEnv(64 * GiB));
+    assert.equal(psCalls, 1);
+    assert.equal(first.bandwidthConfidence, "estimated");
+    assert.equal(first.bandwidthBytesPerSec, ramBandwidthBytesPerSec(5600, 2, 64));
+
+    // 2. Warm call within TTL reuses cached bandwidth without spawning PowerShell.
+    nowMs += 60_000;
+    const second = await probeRam(makeEnv(64 * GiB));
+    assert.equal(psCalls, 1);
+    assert.equal(second.bandwidthBytesPerSec, first.bandwidthBytesPerSec);
+    assert.equal(second.bandwidthConfidence, "estimated");
+
+    // 3. RAM capacity change invalidates cache and re-queries PowerShell.
+    const resized = await probeRam(makeEnv(128 * GiB));
+    assert.equal(psCalls, 2);
+    assert.equal(resized.bandwidthConfidence, "estimated");
+
+    // 4. Stale TTL (>24h) invalidates cache and re-queries PowerShell.
+    nowMs += 25 * 60 * 60 * 1000;
+    await probeRam(makeEnv(128 * GiB));
+    assert.equal(psCalls, 3);
+
+    // 5. Corrupt JSON or invalid schema falls back cleanly to PowerShell.
+    await writeFile(join(dir, "win32-ram-speed-v1.json"), "{not-json", "utf8");
+    await probeRam(makeEnv(128 * GiB));
+    assert.equal(psCalls, 4);
+
+    await writeFile(
+      join(dir, "win32-ram-speed-v1.json"),
+      JSON.stringify({ version: 1, totalBytes: 128 * GiB, bandwidthBytesPerSec: -1, confidence: "estimated", cachedAtMs: nowMs }),
+      "utf8",
+    );
+    await probeRam(makeEnv(128 * GiB));
+    assert.equal(psCalls, 5);
+
+    // 6. Cache write failure (write/rename error) closes handle, cleans up tmp, and still returns measured RAM.
+    const events: string[] = [];
+    const writeErrRam = await probeRam(
+      stubEnv({
+        platform: () => "win32",
+        totalmem: () => 64 * GiB,
+        cacheDir: () => dir,
+        now: () => nowMs,
+        readFile: () => Promise.reject(new Error("ENOENT")),
+        mkdir: () => Promise.resolve(dir),
+        open: () =>
+          Promise.resolve({
+            write: () => Promise.reject(new Error("ENOSPC")),
+            read: () => Promise.resolve({ bytesRead: 0 }),
+            sync: () => Promise.resolve(),
+            close: () => {
+              events.push("close");
+              return Promise.resolve();
+            },
+          }),
+        rename: () => Promise.resolve(),
+        rm: () => {
+          events.push("rm");
+          return Promise.resolve();
+        },
+        execFile: (cmd) => Promise.resolve(cmd === "powershell" ? "4800,4800,64\n4800,4800,64\n" : undefined),
+      }),
+    );
+    assert.equal(writeErrRam.bandwidthConfidence, "estimated");
+    assert.equal(writeErrRam.bandwidthBytesPerSec, ramBandwidthBytesPerSec(4800, 2, 64));
+    assert.deepEqual(events, ["close", "rm"]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

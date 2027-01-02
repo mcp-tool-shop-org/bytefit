@@ -1,8 +1,9 @@
 import { promisify } from "node:util";
 import { execFile as execFileCb } from "node:child_process";
-import { totalmem, freemem, platform, tmpdir } from "node:os";
+import { randomBytes } from "node:crypto";
+import { totalmem, freemem, platform, tmpdir, homedir } from "node:os";
 import { constants as fsConstants } from "node:fs";
-import { readFile, readdir, mkdtemp, open, rm } from "node:fs/promises";
+import { readFile, readdir, mkdtemp, mkdir, open, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Hardware } from "../types.js";
 import { MiB, NVME_RANDOM_ACCESS_DISCOUNT, NVME_EFFECTIVE_RANDOM_CEILING_BYTES_PER_SEC } from "../constants.js";
@@ -20,6 +21,24 @@ import {
 const execFileAsync = promisify(execFileCb);
 
 const DRM_CARD_RE = /^card(\d+)$/;
+const WIN32_RAM_CACHE_FILE = "win32-ram-speed-v1.json";
+const WIN32_RAM_CACHE_VERSION = 1;
+const WIN32_RAM_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+interface Win32RamCacheRecord {
+  version: number;
+  totalBytes: number;
+  bandwidthBytesPerSec: number;
+  confidence: Confidence;
+  cachedAtMs: number;
+}
+
+function defaultWin32CacheDir(): string | undefined {
+  const localAppData = process.env["LOCALAPPDATA"]?.trim();
+  if (localAppData) return join(localAppData, "bytefit");
+  const home = homedir();
+  return home ? join(home, ".cache", "bytefit") : undefined;
+}
 
 /** Run a system binary with fixed args (no shell). Returns stdout, or undefined if it fails/absent. */
 async function defaultExecFile(cmd: string, args: string[]): Promise<string | undefined> {
@@ -43,10 +62,77 @@ const DEFAULT_ENV: ProbeEnv = {
   open: (path, flags, mode) => open(path, flags, mode),
   rm: (path, opts) => rm(path, opts),
   hrtimeNs: () => process.hrtime.bigint(),
+  cacheDir: defaultWin32CacheDir,
+  mkdir: (path, opts) => mkdir(path, opts),
+  rename: (oldPath, newPath) => rename(oldPath, newPath),
+  now: () => Date.now(),
 };
 
 function resolveEnv(override?: Partial<ProbeEnv>): ProbeEnv {
-  return override ? { ...DEFAULT_ENV, ...override } : DEFAULT_ENV;
+  if (!override) return DEFAULT_ENV;
+  // Injected test/caller overrides disable the host disk cache unless cacheDir is explicitly supplied.
+  return {
+    ...DEFAULT_ENV,
+    cacheDir: () => undefined,
+    ...override,
+  };
+}
+
+async function readWin32RamCache(env: ProbeEnv, totalBytes: number): Promise<number | undefined> {
+  const dir = env.cacheDir?.();
+  if (!dir) return undefined;
+  try {
+    const raw = await env.readFile(join(dir, WIN32_RAM_CACHE_FILE), "utf8");
+    const parsed = JSON.parse(raw) as Partial<Win32RamCacheRecord>;
+    const now = env.now ? env.now() : Date.now();
+    if (
+      parsed.version !== WIN32_RAM_CACHE_VERSION ||
+      parsed.totalBytes !== totalBytes ||
+      parsed.confidence !== "estimated" ||
+      typeof parsed.bandwidthBytesPerSec !== "number" ||
+      !Number.isFinite(parsed.bandwidthBytesPerSec) ||
+      parsed.bandwidthBytesPerSec <= 0 ||
+      typeof parsed.cachedAtMs !== "number" ||
+      !Number.isFinite(parsed.cachedAtMs)
+    ) {
+      return undefined;
+    }
+    const ageMs = now - parsed.cachedAtMs;
+    if (ageMs < 0 || ageMs > WIN32_RAM_CACHE_TTL_MS) return undefined;
+    return parsed.bandwidthBytesPerSec;
+  } catch {
+    return undefined;
+  }
+}
+
+async function writeWin32RamCache(env: ProbeEnv, totalBytes: number, bandwidthBytesPerSec: number): Promise<void> {
+  const dir = env.cacheDir?.();
+  if (!dir || !env.mkdir || !env.rename) return;
+  const target = join(dir, WIN32_RAM_CACHE_FILE);
+  const tmpPath = join(dir, `.ram-speed-${process.pid}-${randomBytes(6).toString("hex")}.tmp`);
+  let fh: ProbeFileHandle | undefined;
+  try {
+    await env.mkdir(dir, { recursive: true, mode: 0o700 });
+    const flags = fsConstants.O_WRONLY | fsConstants.O_CREAT | fsConstants.O_EXCL | (fsConstants.O_NOFOLLOW ?? 0);
+    fh = await env.open(tmpPath, flags, 0o600);
+    const payload: Win32RamCacheRecord = {
+      version: WIN32_RAM_CACHE_VERSION,
+      totalBytes,
+      bandwidthBytesPerSec,
+      confidence: "estimated",
+      cachedAtMs: env.now ? env.now() : Date.now(),
+    };
+    const buf = Buffer.from(JSON.stringify(payload), "utf8");
+    await fh.write(buf, 0, buf.length, 0);
+    await fh.close();
+    fh = undefined;
+    await env.rename(tmpPath, target);
+  } catch {
+    if (fh !== undefined) {
+      await fh.close().catch(() => {});
+    }
+    await env.rm(tmpPath, { force: true }).catch(() => {});
+  }
 }
 
 // Probe reports HONEST free VRAM (raw nvidia-smi / sysfs). The usable-memory backoff — a fixed
@@ -56,7 +142,23 @@ function resolveEnv(override?: Partial<ProbeEnv>): ProbeEnv {
 export async function probeGpu(envOverride?: Partial<ProbeEnv>): Promise<GpuInfo> {
   const env = resolveEnv(envOverride);
 
-  // NVIDIA — any platform with nvidia-smi on PATH.
+  // Apple Silicon / macOS — unified memory; check platform first so macOS never spawns nvidia-smi.
+  if (env.platform() === "darwin") {
+    const brand = (await env.execFile("sysctl", ["-n", "machdep.cpu.brand_string"]))?.trim() ?? "Apple Silicon";
+    const total = env.totalmem();
+    const vram = Math.floor(total * 0.75); // ~recommendedMaxWorkingSetSize
+    const bw = appleBandwidth(brand);
+    return {
+      vendor: "apple",
+      name: brand,
+      vramTotalBytes: vram,
+      vramFreeBytes: Math.min(vram, env.freemem()),
+      bandwidthBytesPerSec: bw.bytesPerSec,
+      bandwidthConfidence: bw.confidence,
+    };
+  }
+
+  // NVIDIA — Windows/Linux hosts with nvidia-smi on PATH.
   const smi = await env.execFile("nvidia-smi", ["--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"]);
   if (smi) {
     const gpus = parseNvidiaSmiCsv(smi);
@@ -77,22 +179,6 @@ export async function probeGpu(envOverride?: Partial<ProbeEnv>): Promise<GpuInfo
         ...(note !== undefined ? { note } : {}),
       };
     }
-  }
-
-  // Apple Silicon — unified memory.
-  if (env.platform() === "darwin") {
-    const brand = (await env.execFile("sysctl", ["-n", "machdep.cpu.brand_string"]))?.trim() ?? "Apple Silicon";
-    const total = env.totalmem();
-    const vram = Math.floor(total * 0.75); // ~recommendedMaxWorkingSetSize
-    const bw = appleBandwidth(brand);
-    return {
-      vendor: "apple",
-      name: brand,
-      vramTotalBytes: vram,
-      vramFreeBytes: Math.min(vram, env.freemem()),
-      bandwidthBytesPerSec: bw.bytesPerSec,
-      bandwidthConfidence: bw.confidence,
-    };
   }
 
   // AMD on Linux — kernel sysfs (no subprocess), scanning all /sys/class/drm/card* entries.
@@ -164,18 +250,25 @@ export async function probeRam(envOverride?: Partial<ProbeEnv>): Promise<RamInfo
   let bandwidthBytesPerSec = 0;
   let bandwidthConfidence: Confidence = "unknown";
   if (p === "win32") {
-    const csv = await env.execFile("powershell", [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      'Get-CimInstance Win32_PhysicalMemory | ForEach-Object { "$($_.ConfiguredClockSpeed),$($_.Speed),$($_.DataWidth)" }',
-    ]);
-    if (csv) {
-      const { mtPerSec, dimmCount, dataWidthBits } = parseWin32Memory(csv);
-      if (mtPerSec !== undefined) {
-        const channels = Math.min(Math.max(dimmCount, 1), 2); // consumer boards are dual-channel
-        bandwidthBytesPerSec = ramBandwidthBytesPerSec(mtPerSec, channels, dataWidthBits);
-        bandwidthConfidence = "estimated";
+    const cached = await readWin32RamCache(env, totalBytes);
+    if (cached !== undefined) {
+      bandwidthBytesPerSec = cached;
+      bandwidthConfidence = "estimated";
+    } else {
+      const csv = await env.execFile("powershell", [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        'Get-CimInstance Win32_PhysicalMemory | ForEach-Object { "$($_.ConfiguredClockSpeed),$($_.Speed),$($_.DataWidth)" }',
+      ]);
+      if (csv) {
+        const { mtPerSec, dimmCount, dataWidthBits } = parseWin32Memory(csv);
+        if (mtPerSec !== undefined) {
+          const channels = Math.min(Math.max(dimmCount, 1), 2); // consumer boards are dual-channel
+          bandwidthBytesPerSec = ramBandwidthBytesPerSec(mtPerSec, channels, dataWidthBits);
+          bandwidthConfidence = "estimated";
+          await writeWin32RamCache(env, totalBytes, bandwidthBytesPerSec);
+        }
       }
     }
   }

@@ -53,6 +53,10 @@ export interface ProbeEnv {
   open: (path: string, flags: number, mode: number) => Promise<ProbeFileHandle>;
   rm: (path: string, opts?: { recursive?: boolean; force?: boolean }) => Promise<void>;
   hrtimeNs: () => bigint;
+  cacheDir?: () => string | undefined;
+  mkdir?: (path: string, opts?: { recursive?: boolean; mode?: number }) => Promise<string | undefined>;
+  rename?: (oldPath: string, newPath: string) => Promise<void>;
+  now?: () => number;
 }
 
 export interface ProbeOptions {
