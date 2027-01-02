@@ -118,7 +118,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "862356b7360cda327f3a30a78917cc017004a35accadf47f3f1bcb711a6074e0",
+          "hash": "ab35682c1d9b9fb57985d3ded4567b18b9021e12379aaa102ed6b78038c02ab8",
           "path": "CHANGELOG.md"
         },
         {
@@ -222,11 +222,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "83e7bceef18b5d37e2437cdc6acd7e305b34e1304e392233f65448005c34496b",
+          "hash": "9e81253bd8bc748e24bff9cbd7ed5e2f4100a32ad73470a4111b7579fd002e57",
           "path": "package-lock.json"
         },
         {
-          "hash": "adb7d2abfc563acb6571a0fa21de3d5db3af903b7474ec23e2511b217e94e58b",
+          "hash": "a4a391c8704580a604768e93c6c3b974b78b05be61cdb724f017834e2597033f",
           "path": "package.json"
         },
         {
@@ -3031,7 +3031,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "2eaf3db14d3330d26907808babb5dddd13b98e19",
+    "commit": "30a935f012e1ad42be779f7548e25ec90bc82602",
     "tracked": 102
   },
   "landings": [
@@ -3236,7 +3236,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.0.4"
+      "version": "1.0.5"
     },
     {
       "name": "site",

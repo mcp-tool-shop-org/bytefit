@@ -1,15 +1,14 @@
 # bytefit: how it works
 
-Mapped at 2027-01-02 from commit 2eaf3db by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 30a935f by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (54 files), Astro (3), CSS (2), JavaScript (2) and PowerShell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages. People run bytefit.
 
-## What changed since 2027-01-02 (1b5a4dd)
+## What changed since 2027-01-02 (2eaf3db)
 
-- site/package-lock.json is now read by src/tests/site-a11y.test.ts.
-- 4 files changed content, across 2 parts.
+Nothing structural changed since 2027-01-02; 3 files changed content.
 
 ## What comes in
 
