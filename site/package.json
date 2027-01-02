@@ -21,6 +21,7 @@
     "typescript": "^6.0.2"
   },
   "overrides": {
+    "@astrojs/astro2tsx": "0.1.5",
     "domutils": ">=4.1.0",
     "css-what": ">=8.1.0",
     "js-yaml": "^4.3.3",

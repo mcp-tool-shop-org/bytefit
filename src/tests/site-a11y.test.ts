@@ -32,6 +32,15 @@ test("starlight-custom.css scopes dark/light cyan tokens without unlayered :root
   for (const token of ["#083344", "#06b6d4", "#67e8f9", "#cffafe", "#0e7490", "#164e63"]) {
     assert.ok(css.includes(token), `starlight-custom.css missing expected color token ${token}`);
   }
+
+  assert.ok(
+    css.includes("--ec-focusBrd: #67e8f9;") &&
+      css.includes("--ec-focusBrd: #0e7490;") &&
+      css.includes("html:root:not([data-theme='light']) .expressive-code:not([data-theme='light'])") &&
+      css.includes("html:root[data-theme='light'] .expressive-code:not([data-theme='dark'])") &&
+      css.includes(".expressive-code pre:focus-visible"),
+    "starlight-custom.css must override --ec-focusBrd (>= 3.0:1) for Expressive Code blocks in both themes",
+  );
 });
 
 test("site/astro.config.mjs sets empty alt on logo and wires Starlight Search/MarkdownContent WCAG overrides", () => {
@@ -47,11 +56,12 @@ test("site/astro.config.mjs sets empty alt on logo and wires Starlight Search/Ma
   );
 });
 
-test("site/package.json pins @mcptoolshop/site-theme >= ^2.4.2 and configures astro check", () => {
+test("site/package.json pins @mcptoolshop/site-theme >= ^2.4.2, configures astro check, and overrides @astrojs/astro2tsx 0.1.5", () => {
   const pkg = JSON.parse(readUtf8("site/package.json")) as {
     scripts?: Record<string, string>;
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
+    overrides?: Record<string, string>;
   };
   assert.equal(
     pkg.dependencies?.["@mcptoolshop/site-theme"],
@@ -71,6 +81,21 @@ test("site/package.json pins @mcptoolshop/site-theme >= ^2.4.2 and configures as
     typeof pkg.devDependencies?.["typescript"] === "string",
     "site/package.json must include typescript in devDependencies",
   );
+  assert.equal(
+    pkg.overrides?.["@astrojs/astro2tsx"],
+    "0.1.5",
+    "site/package.json must pin @astrojs/astro2tsx to 0.1.5 so astro check does not crash on 0.1.6",
+  );
+  const lock = JSON.parse(readUtf8("site/package-lock.json")) as {
+    packages?: Record<string, { version?: string }>;
+  };
+  const astro2tsxEntries = Object.entries(lock.packages ?? {}).filter(([k]) =>
+    k.endsWith("node_modules/@astrojs/astro2tsx"),
+  );
+  assert.ok(astro2tsxEntries.length > 0, "site/package-lock.json must contain @astrojs/astro2tsx");
+  for (const [k, entry] of astro2tsxEntries) {
+    assert.equal(entry.version, "0.1.5", `site/package-lock.json must lock ${k} at 0.1.5`);
+  }
 });
 
 test("dependabot.yml enables monthly grouped updates across all ecosystems without disabling PRs", () => {

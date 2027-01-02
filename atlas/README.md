@@ -1,16 +1,15 @@
 # bytefit: how it works
 
-Mapped at 2027-01-02 from commit 1b5a4dd by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 2eaf3db by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (54 files), Astro (3), CSS (2), JavaScript (2) and PowerShell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages. People run bytefit.
 
-## What changed since 2026-12-30 (cb9e979)
+## What changed since 2027-01-02 (1b5a4dd)
 
-- .github/workflows/ci.yml is now also read by src/tests/site-a11y.test.ts.
-- .github/workflows/pages.yml is now read by .github/workflows/ci.yml and src/tests/site-a11y.test.ts.
-- 13 files changed content, across 4 parts.
+- site/package-lock.json is now read by src/tests/site-a11y.test.ts.
+- 4 files changed content, across 2 parts.
 
 ## What comes in
 
