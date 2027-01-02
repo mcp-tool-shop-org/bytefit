@@ -1,17 +1,16 @@
 # bytefit: how it works
 
-Mapped at 2026-12-30 from commit cb9e979 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 1b5a4dd by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly TypeScript (54 files), Astro (3), CSS (2), JavaScript (2) and PowerShell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes a package to npm, chosen by the tag. It deploys a site to GitHub Pages. People run bytefit.
 
-## What changed since 2026-12-29 (5b623d4)
+## What changed since 2026-12-30 (cb9e979)
 
-- ci's push trigger now also names `main` and `site/**` and no longer names `site/astro.config.mjs`, `site/package-lock.json` and `site/package.json`.
-- ci now also runs site/astro.config.mjs and site/src/.
-- .github/workflows/ci.yml is now read by .github/workflows/ci.yml.
-- 3 files added and 42 changed content, across 4 parts.
+- .github/workflows/ci.yml is now also read by src/tests/site-a11y.test.ts.
+- .github/workflows/pages.yml is now read by .github/workflows/ci.yml and src/tests/site-a11y.test.ts.
+- 13 files changed content, across 4 parts.
 
 ## What comes in
 
@@ -72,7 +71,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, docs/, the repository root and site/. Nothing in this repository writes to them. The data in assets/ is written by no code in this repository.
+People write .github/, docs/, the repository root and site/. The data in assets/ is written by no code this map names; 1 write with a path built at run time may land here.
 
 ## Where to start
 
@@ -82,8 +81,8 @@ Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 2 reads use paths built at run time and are not named here.
-- 4 reads go to a path their caller passes, not to this repository.
+- 1 write and 2 reads use paths built at run time and are not named here.
+- 2 writes and 4 reads go to a path their caller passes, not to this repository.
 - 1 read goes to the home directory (.ollama/) or a path its caller passes, not to this repository.
 - Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 

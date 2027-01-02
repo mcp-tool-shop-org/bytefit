@@ -13,15 +13,15 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "0e6e4cc14470c8068b7a49b61067b2a60e36ce77cabd11b5ef51a63169377872",
+          "hash": "6fe9eee296f52c467ef9c68477c8823ca02c1fcc1b020bcbfea010c39842d32c",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "23bb9fa28b1ec8d7f346c59c08805d7cbcb1ee06beeb7aa72d8d2497d71d1c94",
+          "hash": "be8ab8caf081bd97390a8063c827890175554b91c6c442994373fe3225fafd39",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "19892aecf0061d798eb68324d94432f35fc60573218f5a15266d853c34d0bcc6",
+          "hash": "1176bab6ab6e4a7aa7d4736f15096f984a8d455320f4d02f7c0e24879c1e10a0",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -118,7 +118,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "d8d20c36c8c5cc567c65d89dc80815ea0680750b7a26131be796b83e1f9987a1",
+          "hash": "862356b7360cda327f3a30a78917cc017004a35accadf47f3f1bcb711a6074e0",
           "path": "CHANGELOG.md"
         },
         {
@@ -222,11 +222,11 @@
           "path": "eslint.config.mjs"
         },
         {
-          "hash": "7f54c23a71cf77b6eaebcad1bc51b7f6c55e4df8d0ba29ea7411b3f098aedda8",
+          "hash": "83e7bceef18b5d37e2437cdc6acd7e305b34e1304e392233f65448005c34496b",
           "path": "package-lock.json"
         },
         {
-          "hash": "25e6c30e32f41da92b98279bb69f18731e4db3283253a723894ba22dc196e863",
+          "hash": "adb7d2abfc563acb6571a0fa21de3d5db3af903b7474ec23e2511b217e94e58b",
           "path": "package.json"
         },
         {
@@ -309,11 +309,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "adffd1cd7a193bf27b2018f0a64f37b3de5c94fa16bea542b39a05dffa5d1918",
+          "hash": "07546febc7fcee4b5d083dd309efdbf0ee5c6657fb99a4c699d9052260bdad38",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "7e51b8289178163a5db26c4ea0529c1b1f78aa849986f35d4a5d3f04006e64f7",
+          "hash": "ef530adad65aa7ceb8074e7e775f5a3ad7a9ada7bcac8f2f381d2a6132801b89",
           "path": "site/package.json"
         },
         {
@@ -602,7 +602,7 @@
       "dynamicReads": 2,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 0,
+      "dynamicWrites": 1,
       "entryPoints": [
         "src/cli.ts",
         "src/index.ts"
@@ -1450,15 +1450,25 @@
             {
               "in": "defaultExecFile",
               "kind": "catch",
-              "line": 29
+              "line": 48
+            },
+            {
+              "in": "readWin32RamCache",
+              "kind": "catch",
+              "line": 103
+            },
+            {
+              "in": "writeWin32RamCache",
+              "kind": "catch",
+              "line": 130
             },
             {
               "in": "probeNvme",
               "kind": "catch",
-              "line": 230
+              "line": 323
             }
           ],
-          "hash": "6ccc422925e616d568b6ebcd742277ea633d3801d54fd6b4943b7a2a2005e9ea",
+          "hash": "1e7f5ffa18a1ce87def1e319c31120e9130719022dca39e48295fc1781c03466",
           "importOrder": [
             "src/types.ts",
             "src/constants.ts",
@@ -1476,7 +1486,7 @@
           "path": "src/probe/probe.ts"
         },
         {
-          "hash": "c977ad345b6ef5e6c14575ba819271368d2778926410cf29a7c9319b0bb046b9",
+          "hash": "071a2e6a9cfbf4248eb6f1beee2d906a6ce7e3c6eb4955c2c2174abeec1a4c5a",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1529,7 +1539,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "d486974826c4ce41d696cb5882b28ebc5d7f2e0f679bfd6f55d00ce64d4c9400",
+          "hash": "9ee1513f048895b622d367c8ee2cc824bde25cd6e269bd69571b42589a880976",
           "importsFiles": [
             "src/cli.ts",
             "src/index.ts",
@@ -1685,7 +1695,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "9d8345223a6b3c6a9a3e7d6665ab828c5ce1ca1ce74ce3083f3d5f69e40b76ef",
+          "hash": "97ce07dd98255379b526aa07907a96e5be3877c596cf1e1e96023f51529e6c43",
           "importsFiles": [
             "src/index.ts"
           ],
@@ -1733,7 +1743,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "287a5d318447eb33e6dfae70fda2f295f92dc80b7e09455c806e49b20a91091a",
+          "hash": "dce267a277b2a07c0df75dd7a996f9ec1bde34463a2d4a454d6d65996155b87b",
           "names": [
             "site/astro.config.mjs"
           ],
@@ -1757,7 +1767,7 @@
           "where": [
             "caller"
           ],
-          "writes": 0
+          "writes": 2
         },
         {
           "reads": 1,
@@ -1769,6 +1779,7 @@
         }
       ],
       "outsideReads": 5,
+      "outsideWrites": 2,
       "role": "code",
       "testRunners": [
         "node --test"
@@ -1785,7 +1796,6 @@
           "dir": "",
           "job": "changes",
           "programs": [
-            "1",
             "echo",
             "git"
           ],
@@ -1974,6 +1984,10 @@
         {
           "job": "changes",
           "path": ".github/workflows/ci.yml"
+        },
+        {
+          "job": "changes",
+          "path": ".github/workflows/pages.yml"
         }
       ],
       "name": "ci",
@@ -2205,6 +2219,22 @@
             "npm"
           ],
           "step": "Install site dependencies"
+        },
+        {
+          "dir": "site",
+          "job": "build",
+          "programs": [
+            "npm"
+          ],
+          "step": "Dependency audit (site)"
+        },
+        {
+          "dir": "site",
+          "job": "build",
+          "programs": [
+            "npm"
+          ],
+          "step": "Typecheck site"
         },
         {
           "dir": "site",
@@ -3001,7 +3031,7 @@
   "edges": [],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "cb9e9790e9b8f463fde78f4be35781383faff8bd",
+    "commit": "1b5a4dde336ef62edeaeda607d1918463d8c4818",
     "tracked": 102
   },
   "landings": [
@@ -3022,9 +3052,31 @@
         {
           "by": ".github/workflows/ci.yml",
           "confidence": "config"
+        },
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": ".github/workflows/ci.yml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        },
+        {
+          "by": "src/tests/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/workflows/pages.yml",
       "writers": []
     },
     {
@@ -3172,7 +3224,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.0.2"
+      "version": "1.0.4"
     },
     {
       "name": "site",

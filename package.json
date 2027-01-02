@@ -69,7 +69,7 @@
     "typescript-eslint": "^8.75.0"
   },
   "overrides": {
-    "glob": "14.0.7",
+    "glob": ">=15.0.14",
     "minimatch": "11.0.31",
     "semver": ">=7.8.6"
   }
