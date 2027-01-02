@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
-    "typescript": "^6.0.2"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "@astrojs/astro2tsx": "0.1.5",
