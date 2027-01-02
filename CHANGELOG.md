@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project adheres to
 [SemVer](https://semver.org/).
 
+## [1.0.5] - 2027-01-02
+
+### Performance & Reliability
+- **Cached Windows RAM Probe & macOS `nvidia-smi` Bypass (`src/probe/`, `#35`):** Memoized Windows total/available RAM probing across repeated loadout plans and skipped unnecessary `nvidia-smi` spawns on macOS hosts.
+
+### CI & Accessibility
+- **Docs `astro check` Override, Expressive Code Focus Contrast & Audit Pin (`site/`, `#34`, `#35`, `#36`):** Pinned `@astrojs/astro2tsx` `0.1.5` for clean `astro check` execution, restored Expressive Code keyboard focus-ring contrast under WCAG 2.2 AA, hardened Pages deployment workflows, and bumped the `minimatch` security override to `11.0.31`.
+
 ## [1.0.4] - 2026-12-29
 
 ### Fixed

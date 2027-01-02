@@ -97,7 +97,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 5,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     }
   ],
@@ -150,8 +150,8 @@
         "path": "SECURITY.md"
       },
       {
-        "commits": 14,
-        "lines": 447,
+        "commits": 15,
+        "lines": 456,
         "path": "atlas/README.md"
       },
       {
@@ -160,18 +160,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 14,
-        "lines": 1612,
+        "commits": 15,
+        "lines": 1639,
         "path": "atlas/page.json"
       },
       {
-        "commits": 14,
-        "lines": 2937,
+        "commits": 15,
+        "lines": 3059,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 14,
-        "lines": 7027,
+        "commits": 15,
+        "lines": 7049,
         "path": "atlas/structure.json"
       },
       {
@@ -200,13 +200,13 @@
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 7,
-        "lines": 9355,
+        "commits": 8,
+        "lines": 9439,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 4,
-        "lines": 21,
+        "commits": 5,
+        "lines": 22,
         "path": "site/package.json"
       },
       {
@@ -235,8 +235,8 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 2,
-        "lines": 46,
+        "commits": 3,
+        "lines": 64,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -410,8 +410,8 @@
         "path": "src/tests/safe-io.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 199,
+        "commits": 4,
+        "lines": 226,
         "path": "src/tests/site-a11y.test.ts"
       },
       {
@@ -425,9 +425,9 @@
     "level": "low",
     "reason": "fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions"
   },
-  "generatedAt": "2027-01-02T10:10:53.979Z",
+  "generatedAt": "2027-01-02T19:30:30.630Z",
   "generatedFrom": {
-    "commit": "2eaf3db14d3330d26907808babb5dddd13b98e19"
+    "commit": "30a935f012e1ad42be779f7548e25ec90bc82602"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -441,71 +441,71 @@
     {
       "a": ".github/workflows/ci.yml",
       "b": "atlas/README.md",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": ".github/workflows/ci.yml",
       "b": "atlas/page.json",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": ".github/workflows/ci.yml",
       "b": "atlas/statistics.json",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": ".github/workflows/ci.yml",
       "b": "atlas/structure.json",
-      "either": 13,
+      "either": 14,
       "shared": 7,
-      "strength": 0.538462
+      "strength": 0.5
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
@@ -526,16 +526,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "both",
-    "headDate": "2027-01-01T23:12:11-05:00",
+    "headDate": "2027-01-02T05:16:27-05:00",
     "inScopeFiles": 107,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 26,
+    "qualifyingCommits": 27,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T04:12:11.000Z",
+    "since": "2026-07-06T10:16:27.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
